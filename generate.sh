@@ -74,6 +74,7 @@ if [ -f specs/eBay_Graph.graphqls ]; then
       ;;
   esac
   "$VENV/bin/pip" install -q "ariadne-codegen>=0.19.0"
+  mkdir -p src/ebay_listing_management/generated
   rm -rf src/ebay_listing_management/generated/graphql_client
   CONFIG_ARGS=()
   if [ -f ariadne-codegen.toml ]; then
