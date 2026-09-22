@@ -1,15 +1,26 @@
+# Copyright 2026 eBay Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 """Typed Feed REST wrapper.
 
-One method per operationId, delegating to the generated Kiota ``FeedApiClient``.
-Mirrors com.ebay.listingmanagement.clients.rest.FeedClient.
+One method per operationId, delegating to the generated Kiota
+`FeedApiClient`.
 """
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Optional, Protocol, cast
+from typing import TYPE_CHECKING, Optional, cast
 
-from kiota_abstractions.base_request_configuration import RequestConfiguration
-from kiota_abstractions.default_query_parameters import QueryParameters
 from kiota_abstractions.multipart_body import MultipartBody
 
 from ...configuration.listing_management_configuration import (
@@ -33,7 +44,7 @@ from ...generated_kiota.feed.schedule_template.schedule_template_request_builder
     Schedule_templateRequestBuilder,
 )
 from ...generated_kiota.feed.task.task_request_builder import TaskRequestBuilder
-from ._kiota_rest_support import KiotaRestClient
+from ._kiota_rest_support import KiotaMultipartPoster, KiotaRestClient
 
 if TYPE_CHECKING:
     from ...generated_kiota.feed.models.create_inventory_task_request import (
@@ -76,30 +87,11 @@ if TYPE_CHECKING:
     from ...generated_kiota.feed.models.user_schedule_response import (
         UserScheduleResponse,
     )
-    from ...generated_kiota.feed.schedule.schedule_post_response import (
-        SchedulePostResponse,
-    )
-    from ...generated_kiota.feed.task.item.upload_file.upload_file_post_response import (
-        Upload_filePostResponse,
-    )
-
-
-class _MultipartUpload(Protocol):
-    """Supply the type argument omitted by Kiota's MultipartBody annotation."""
-
-    async def post(
-        self,
-        body: MultipartBody[bytes],
-        request_configuration: Optional[RequestConfiguration[QueryParameters]] = None,
-    ) -> Optional["Upload_filePostResponse"]: ...
-
 
 class FeedClient(KiotaRestClient):
     def __init__(self, kiota: FeedApiClient, config: ListingManagementConfiguration) -> None:
         super().__init__(config)
         self._kiota = kiota
-
-    # --- order tasks ---------------------------------------------------------
 
     async def get_order_tasks(
         self,
@@ -113,16 +105,12 @@ class FeedClient(KiotaRestClient):
         access_token: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> Optional["OrderTaskCollection"]:
-        qp = Order_taskRequestBuilder.Order_taskRequestBuilderGetQueryParameters(
-            date_range=date_range,
-            feed_type=feed_type,
-            limit=limit,
-            look_back_days=look_back_days,
-            offset=offset,
-            schedule_id=schedule_id,
+        query_parameters = Order_taskRequestBuilder.Order_taskRequestBuilderGetQueryParameters(date_range=date_range, feed_type=feed_type, limit=limit, look_back_days=look_back_days, offset=offset, schedule_id=schedule_id)
+        config = self._request_configuration(request_options, query_parameters=query_parameters)
+        return await self._run(
+            access_token,
+            lambda: self._kiota.order_task.get(request_configuration=config),
         )
-        config = self._request_configuration(request_options, qp)
-        return await self._run(access_token, lambda: self._kiota.order_task.get(request_configuration=config))
 
     async def create_order_task(
         self,
@@ -132,7 +120,11 @@ class FeedClient(KiotaRestClient):
         request_options: Optional[RequestOptions] = None,
     ) -> None:
         config = self._request_configuration(request_options)
-        return await self._run(access_token, lambda: self._kiota.order_task.post(body, request_configuration=config))
+        await self._run(
+            access_token,
+            lambda: self._kiota.order_task.post(body, request_configuration=config),
+        )
+        return None
 
     async def get_order_task(
         self,
@@ -147,8 +139,6 @@ class FeedClient(KiotaRestClient):
             lambda: self._kiota.order_task.by_task_id(task_id).get(request_configuration=config),
         )
 
-    # --- inventory tasks -----------------------------------------------------
-
     async def get_inventory_tasks(
         self,
         *,
@@ -161,16 +151,12 @@ class FeedClient(KiotaRestClient):
         access_token: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> Optional["InventoryTaskCollection"]:
-        qp = Inventory_taskRequestBuilder.Inventory_taskRequestBuilderGetQueryParameters(
-            date_range=date_range,
-            feed_type=feed_type,
-            limit=limit,
-            look_back_days=look_back_days,
-            offset=offset,
-            schedule_id=schedule_id,
+        query_parameters = Inventory_taskRequestBuilder.Inventory_taskRequestBuilderGetQueryParameters(feed_type=feed_type, schedule_id=schedule_id, look_back_days=look_back_days, date_range=date_range, limit=limit, offset=offset)
+        config = self._request_configuration(request_options, query_parameters=query_parameters)
+        return await self._run(
+            access_token,
+            lambda: self._kiota.inventory_task.get(request_configuration=config),
         )
-        config = self._request_configuration(request_options, qp)
-        return await self._run(access_token, lambda: self._kiota.inventory_task.get(request_configuration=config))
 
     async def create_inventory_task(
         self,
@@ -180,7 +166,11 @@ class FeedClient(KiotaRestClient):
         request_options: Optional[RequestOptions] = None,
     ) -> None:
         config = self._request_configuration(request_options)
-        return await self._run(access_token, lambda: self._kiota.inventory_task.post(body, request_configuration=config))
+        await self._run(
+            access_token,
+            lambda: self._kiota.inventory_task.post(body, request_configuration=config),
+        )
+        return None
 
     async def get_inventory_task(
         self,
@@ -195,62 +185,6 @@ class FeedClient(KiotaRestClient):
             lambda: self._kiota.inventory_task.by_task_id(task_id).get(request_configuration=config),
         )
 
-    # --- customer service metric tasks --------------------------------------
-
-    async def get_customer_service_metric_tasks(
-        self,
-        *,
-        date_range: Optional[str] = None,
-        feed_type: Optional[str] = None,
-        limit: Optional[int] = None,
-        look_back_days: Optional[int] = None,
-        offset: Optional[int] = None,
-        access_token: Optional[str] = None,
-        request_options: Optional[RequestOptions] = None,
-    ) -> Optional["CustomerServiceMetricTaskCollection"]:
-        qp = Customer_service_metric_taskRequestBuilder.Customer_service_metric_taskRequestBuilderGetQueryParameters(
-            date_range=date_range,
-            feed_type=feed_type,
-            limit=limit,
-            look_back_days=look_back_days,
-            offset=offset,
-        )
-        config = self._request_configuration(request_options, qp)
-        return await self._run(
-            access_token,
-            lambda: self._kiota.customer_service_metric_task.get(request_configuration=config),
-        )
-
-    async def create_customer_service_metric_task(
-        self,
-        body: "CreateServiceMetricsTaskRequest",
-        *,
-        accept_language: Optional[str] = None,
-        access_token: Optional[str] = None,
-        request_options: Optional[RequestOptions] = None,
-    ) -> None:
-        extra = {"Accept-Language": accept_language} if accept_language else None
-        config = self._request_configuration(request_options, extra_headers=extra)
-        return await self._run(
-            access_token,
-            lambda: self._kiota.customer_service_metric_task.post(body, request_configuration=config),
-        )
-
-    async def get_customer_service_metric_task(
-        self,
-        task_id: str,
-        *,
-        access_token: Optional[str] = None,
-        request_options: Optional[RequestOptions] = None,
-    ) -> Optional["ServiceMetricsTask"]:
-        config = self._request_configuration(request_options)
-        return await self._run(
-            access_token,
-            lambda: self._kiota.customer_service_metric_task.by_task_id(task_id).get(request_configuration=config),
-        )
-
-    # --- schedules -----------------------------------------------------------
-
     async def get_schedules(
         self,
         *,
@@ -260,13 +194,12 @@ class FeedClient(KiotaRestClient):
         access_token: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> Optional["UserScheduleCollection"]:
-        qp = ScheduleRequestBuilder.ScheduleRequestBuilderGetQueryParameters(
-            feed_type=feed_type,
-            limit=limit,
-            offset=offset,
+        query_parameters = ScheduleRequestBuilder.ScheduleRequestBuilderGetQueryParameters(feed_type=feed_type, limit=limit, offset=offset)
+        config = self._request_configuration(request_options, query_parameters=query_parameters)
+        return await self._run(
+            access_token,
+            lambda: self._kiota.schedule.get(request_configuration=config),
         )
-        config = self._request_configuration(request_options, qp)
-        return await self._run(access_token, lambda: self._kiota.schedule.get(request_configuration=config))
 
     async def create_schedule(
         self,
@@ -274,9 +207,13 @@ class FeedClient(KiotaRestClient):
         *,
         access_token: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
-    ) -> Optional["SchedulePostResponse"]:
+    ) -> None:
         config = self._request_configuration(request_options)
-        return await self._run(access_token, lambda: self._kiota.schedule.post(body, request_configuration=config))
+        await self._run(
+            access_token,
+            lambda: self._kiota.schedule.post(body, request_configuration=config),
+        )
+        return None
 
     async def get_schedule(
         self,
@@ -300,10 +237,11 @@ class FeedClient(KiotaRestClient):
         request_options: Optional[RequestOptions] = None,
     ) -> None:
         config = self._request_configuration(request_options)
-        return await self._run(
+        await self._run(
             access_token,
             lambda: self._kiota.schedule.by_schedule_id(schedule_id).put(body, request_configuration=config),
         )
+        return None
 
     async def delete_schedule(
         self,
@@ -313,10 +251,11 @@ class FeedClient(KiotaRestClient):
         request_options: Optional[RequestOptions] = None,
     ) -> None:
         config = self._request_configuration(request_options)
-        return await self._run(
+        await self._run(
             access_token,
             lambda: self._kiota.schedule.by_schedule_id(schedule_id).delete(request_configuration=config),
         )
+        return None
 
     async def get_latest_result_file(
         self,
@@ -328,29 +267,8 @@ class FeedClient(KiotaRestClient):
         config = self._request_configuration(request_options)
         return await self._run(
             access_token,
-            lambda: self._kiota.schedule.by_schedule_id(schedule_id).download_result_file.get(
-                request_configuration=config
-            ),
+            lambda: self._kiota.schedule.by_schedule_id(schedule_id).download_result_file.get(request_configuration=config),
         )
-
-    # --- schedule templates --------------------------------------------------
-
-    async def get_schedule_templates(
-        self,
-        *,
-        feed_type: Optional[str] = None,
-        limit: Optional[int] = None,
-        offset: Optional[int] = None,
-        access_token: Optional[str] = None,
-        request_options: Optional[RequestOptions] = None,
-    ) -> Optional["ScheduleTemplateCollection"]:
-        qp = Schedule_templateRequestBuilder.Schedule_templateRequestBuilderGetQueryParameters(
-            feed_type=feed_type,
-            limit=limit,
-            offset=offset,
-        )
-        config = self._request_configuration(request_options, qp)
-        return await self._run(access_token, lambda: self._kiota.schedule_template.get(request_configuration=config))
 
     async def get_schedule_template(
         self,
@@ -362,12 +280,24 @@ class FeedClient(KiotaRestClient):
         config = self._request_configuration(request_options)
         return await self._run(
             access_token,
-            lambda: self._kiota.schedule_template.by_schedule_template_id(schedule_template_id).get(
-                request_configuration=config
-            ),
+            lambda: self._kiota.schedule_template.by_schedule_template_id(schedule_template_id).get(request_configuration=config),
         )
 
-    # --- tasks ---------------------------------------------------------------
+    async def get_schedule_templates(
+        self,
+        *,
+        feed_type: Optional[str] = None,
+        limit: Optional[int] = None,
+        offset: Optional[int] = None,
+        access_token: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Optional["ScheduleTemplateCollection"]:
+        query_parameters = Schedule_templateRequestBuilder.Schedule_templateRequestBuilderGetQueryParameters(feed_type=feed_type, limit=limit, offset=offset)
+        config = self._request_configuration(request_options, query_parameters=query_parameters)
+        return await self._run(
+            access_token,
+            lambda: self._kiota.schedule_template.get(request_configuration=config),
+        )
 
     async def get_tasks(
         self,
@@ -381,16 +311,12 @@ class FeedClient(KiotaRestClient):
         access_token: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> Optional["TaskCollection"]:
-        qp = TaskRequestBuilder.TaskRequestBuilderGetQueryParameters(
-            date_range=date_range,
-            feed_type=feed_type,
-            limit=limit,
-            look_back_days=look_back_days,
-            offset=offset,
-            schedule_id=schedule_id,
+        query_parameters = TaskRequestBuilder.TaskRequestBuilderGetQueryParameters(date_range=date_range, feed_type=feed_type, limit=limit, look_back_days=look_back_days, offset=offset, schedule_id=schedule_id)
+        config = self._request_configuration(request_options, query_parameters=query_parameters)
+        return await self._run(
+            access_token,
+            lambda: self._kiota.task.get(request_configuration=config),
         )
-        config = self._request_configuration(request_options, qp)
-        return await self._run(access_token, lambda: self._kiota.task.get(request_configuration=config))
 
     async def create_task(
         self,
@@ -401,26 +327,17 @@ class FeedClient(KiotaRestClient):
         access_token: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> None:
-        extra: dict[str, str] = {}
-        if x_ebay_c_marketplace_id:
-            extra["X-EBAY-C-MARKETPLACE-ID"] = x_ebay_c_marketplace_id
-        if accept_language:
-            extra["Accept-Language"] = accept_language
-        config = self._request_configuration(request_options, extra_headers=extra or None)
-        return await self._run(access_token, lambda: self._kiota.task.post(body, request_configuration=config))
-
-    async def get_task(
-        self,
-        task_id: str,
-        *,
-        access_token: Optional[str] = None,
-        request_options: Optional[RequestOptions] = None,
-    ) -> Optional["Task"]:
-        config = self._request_configuration(request_options)
-        return await self._run(
+        extra_headers: dict[str, str] = {}
+        if x_ebay_c_marketplace_id is not None:
+            extra_headers["X-EBAY-C-MARKETPLACE-ID"] = x_ebay_c_marketplace_id
+        if accept_language is not None:
+            extra_headers["Accept-Language"] = accept_language
+        config = self._request_configuration(request_options, extra_headers=extra_headers)
+        await self._run(
             access_token,
-            lambda: self._kiota.task.by_task_id(task_id).get(request_configuration=config),
+            lambda: self._kiota.task.post(body, request_configuration=config),
         )
+        return None
 
     async def get_input_file(
         self,
@@ -448,17 +365,83 @@ class FeedClient(KiotaRestClient):
             lambda: self._kiota.task.by_task_id(task_id).download_result_file.get(request_configuration=config),
         )
 
-    async def upload_file(
+    async def get_task(
         self,
         task_id: str,
-        body: MultipartBody[bytes],
         *,
         access_token: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
-    ) -> Optional["Upload_filePostResponse"]:
+    ) -> Optional["Task"]:
         config = self._request_configuration(request_options)
-        upload = cast(_MultipartUpload, self._kiota.task.by_task_id(task_id).upload_file)
         return await self._run(
             access_token,
-            lambda: upload.post(body, request_configuration=config),
+            lambda: self._kiota.task.by_task_id(task_id).get(request_configuration=config),
         )
+
+    async def upload_file(
+        self,
+        task_id: str,
+        body: bytes,
+        *,
+        access_token: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> None:
+        config = self._request_configuration(request_options)
+        multipart_body: MultipartBody[bytes] = MultipartBody()
+        multipart_body.add_or_replace_part("file", "application/octet-stream", body)
+        upload = cast(KiotaMultipartPoster[None], self._kiota.task.by_task_id(task_id).upload_file)
+        await self._run(
+            access_token,
+            lambda: upload.post(multipart_body, request_configuration=config),
+        )
+        return None
+
+    async def get_customer_service_metric_tasks(
+        self,
+        *,
+        date_range: Optional[str] = None,
+        feed_type: Optional[str] = None,
+        limit: Optional[int] = None,
+        look_back_days: Optional[int] = None,
+        offset: Optional[int] = None,
+        access_token: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Optional["CustomerServiceMetricTaskCollection"]:
+        query_parameters = Customer_service_metric_taskRequestBuilder.Customer_service_metric_taskRequestBuilderGetQueryParameters(date_range=date_range, feed_type=feed_type, limit=limit, look_back_days=look_back_days, offset=offset)
+        config = self._request_configuration(request_options, query_parameters=query_parameters)
+        return await self._run(
+            access_token,
+            lambda: self._kiota.customer_service_metric_task.get(request_configuration=config),
+        )
+
+    async def create_customer_service_metric_task(
+        self,
+        body: "CreateServiceMetricsTaskRequest",
+        *,
+        accept_language: Optional[str] = None,
+        access_token: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> None:
+        extra_headers: dict[str, str] = {}
+        if accept_language is not None:
+            extra_headers["Accept-Language"] = accept_language
+        config = self._request_configuration(request_options, extra_headers=extra_headers)
+        await self._run(
+            access_token,
+            lambda: self._kiota.customer_service_metric_task.post(body, request_configuration=config),
+        )
+        return None
+
+    async def get_customer_service_metric_task(
+        self,
+        task_id: str,
+        *,
+        access_token: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Optional["ServiceMetricsTask"]:
+        config = self._request_configuration(request_options)
+        return await self._run(
+            access_token,
+            lambda: self._kiota.customer_service_metric_task.by_task_id(task_id).get(request_configuration=config),
+        )
+

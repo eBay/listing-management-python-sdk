@@ -1,21 +1,28 @@
-"""Shared helpers for the typed REST wrappers.
-
-These wrappers call the generated Kiota clients directly (the request adapter
-performs the HTTP and injects the bearer token via ``KiotaAuthProvider``). This
-module only provides the small pieces the Java SDK's REST clients also share:
-``mergedHeaders`` header composition, per-call ``TokenContext`` scoping, and
-translation of Kiota ``APIError`` into ``ListingManagementException``.
-"""
+# Copyright 2026 eBay Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""Shared helpers for typed REST wrappers over generated Kiota clients."""
 
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
-from typing import TypeVar, Union, overload
+from typing import Literal, Optional, Protocol, TypeVar, Union, overload
 
 from kiota_abstractions.api_error import APIError
 from kiota_abstractions.base_request_configuration import RequestConfiguration
 from kiota_abstractions.default_query_parameters import QueryParameters
 from kiota_abstractions.headers_collection import HeadersCollection
+from kiota_abstractions.multipart_body import MultipartBody
 
 from ...configuration.listing_management_configuration import (
     ListingManagementConfiguration,
@@ -26,11 +33,61 @@ from ...exceptions.listing_management_exception import ListingManagementExceptio
 
 T = TypeVar("T")
 Q = TypeVar("Q")
+R = TypeVar("R", covariant=True)
+SendT = TypeVar("SendT")
+
+
+class KiotaRequestAdapter(Protocol):
+    """Narrow Kiota adapter methods wrappers actually call."""
+
+    async def send_primitive_async(
+        self,
+        request_info: KiotaRequestInformation,
+        response_type: Literal["bytes"],
+        error_map: Optional[dict[str, type[object]]],
+    ) -> Optional[bytes]: ...
+
+    async def send_no_content_async(
+        self,
+        request_info: KiotaRequestInformation,
+        error_map: Optional[dict[str, type[object]]],
+    ) -> None: ...
+
+    async def send_async(
+        self,
+        request_info: KiotaRequestInformation,
+        parsable_factory: type[SendT],
+        error_map: Optional[dict[str, type[object]]],
+    ) -> Optional[SendT]: ...
+
+
+class KiotaRequestInformation(Protocol):
+    def set_stream_content(self, value: bytes) -> None: ...
+
+    def set_content_from_parsable(
+        self,
+        request_adapter: KiotaRequestAdapter,
+        content_type: str,
+        parsable: MultipartBody[bytes],
+    ) -> None: ...
+
+
+class KiotaClientTransport(Protocol):
+    @property
+    def request_adapter(self) -> KiotaRequestAdapter: ...
+
+
+class KiotaMultipartPoster(Protocol[R]):
+    """Kiota omits MultipartBody's type argument; this supplies it."""
+
+    async def post(
+        self,
+        body: MultipartBody[bytes],
+        request_configuration: Optional[RequestConfiguration[QueryParameters]] = None,
+    ) -> R: ...
 
 
 class KiotaRestClient:
-    """Base for typed REST wrappers over the generated Kiota clients."""
-
     def __init__(self, config: ListingManagementConfiguration) -> None:
         self._config = config
 
@@ -39,8 +96,6 @@ class KiotaRestClient:
         request_options: RequestOptions | None,
         extra_headers: dict[str, str] | None = None,
     ) -> dict[str, str]:
-        # Config defaults first, then per-call overrides (per-call wins).
-        # Mirrors the Java REST clients' ``mergedHeaders`` helper.
         headers = dict(self._config.get_default_request_options().get_headers())
         if request_options is not None:
             headers.update(request_options.get_headers())
@@ -70,7 +125,6 @@ class KiotaRestClient:
         query_parameters: Q | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> Union[RequestConfiguration[Q], RequestConfiguration[QueryParameters]]:
-        """Preserve the generated query-parameter type when composing headers."""
         headers = HeadersCollection()
         for name, value in self._merged_headers(request_options, extra_headers).items():
             headers.try_add(name, value)
@@ -83,8 +137,6 @@ class KiotaRestClient:
         access_token: str | None,
         op: Callable[[], Awaitable[T]],
     ) -> T:
-        # Scope the per-call token (read back by KiotaAuthProvider) and translate
-        # Kiota transport errors into the SDK's exception type.
         try:
             if access_token is None:
                 return await op()

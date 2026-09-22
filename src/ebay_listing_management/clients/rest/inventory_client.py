@@ -1,8 +1,20 @@
+# Copyright 2026 eBay Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 """Typed Inventory REST wrapper.
 
 One method per operationId, delegating to the generated Kiota
-``InventoryApiClient``. Mirrors
-com.ebay.listingmanagement.clients.rest.InventoryClient.
+`InventoryApiClient`.
 """
 
 from __future__ import annotations
@@ -24,12 +36,6 @@ from ...generated_kiota.inventory.offer.offer_request_builder import OfferReques
 from ._kiota_rest_support import KiotaRestClient
 
 if TYPE_CHECKING:
-    from ...generated_kiota.inventory.location.item.disable.disable_post_response import (
-        DisablePostResponse,
-    )
-    from ...generated_kiota.inventory.location.item.enable.enable_post_response import (
-        EnablePostResponse,
-    )
     from ...generated_kiota.inventory.models.base_response import BaseResponse
     from ...generated_kiota.inventory.models.bulk_ebay_offer_details_with_keys import (
         BulkEbayOfferDetailsWithKeys,
@@ -107,13 +113,10 @@ if TYPE_CHECKING:
     )
     from ...generated_kiota.inventory.models.withdraw_response import WithdrawResponse
 
-
 class InventoryClient(KiotaRestClient):
     def __init__(self, kiota: InventoryApiClient, config: ListingManagementConfiguration) -> None:
         super().__init__(config)
         self._kiota = kiota
-
-    # --- inventory items -----------------------------------------------------
 
     async def bulk_create_or_replace_inventory_item(
         self,
@@ -154,18 +157,6 @@ class InventoryClient(KiotaRestClient):
             lambda: self._kiota.bulk_update_price_quantity.post(body, request_configuration=config),
         )
 
-    async def get_inventory_items(
-        self,
-        *,
-        limit: Optional[str] = None,
-        offset: Optional[str] = None,
-        access_token: Optional[str] = None,
-        request_options: Optional[RequestOptions] = None,
-    ) -> Optional["InventoryItems"]:
-        qp = Inventory_itemRequestBuilder.Inventory_itemRequestBuilderGetQueryParameters(limit=limit, offset=offset)
-        config = self._request_configuration(request_options, qp)
-        return await self._run(access_token, lambda: self._kiota.inventory_item.get(request_configuration=config))
-
     async def get_inventory_item(
         self,
         sku: str,
@@ -201,12 +192,26 @@ class InventoryClient(KiotaRestClient):
         request_options: Optional[RequestOptions] = None,
     ) -> None:
         config = self._request_configuration(request_options)
-        return await self._run(
+        await self._run(
             access_token,
             lambda: self._kiota.inventory_item.by_sku(sku).delete(request_configuration=config),
         )
+        return None
 
-    # --- product compatibility ----------------------------------------------
+    async def get_inventory_items(
+        self,
+        *,
+        limit: Optional[str] = None,
+        offset: Optional[str] = None,
+        access_token: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Optional["InventoryItems"]:
+        query_parameters = Inventory_itemRequestBuilder.Inventory_itemRequestBuilderGetQueryParameters(limit=limit, offset=offset)
+        config = self._request_configuration(request_options, query_parameters=query_parameters)
+        return await self._run(
+            access_token,
+            lambda: self._kiota.inventory_item.get(request_configuration=config),
+        )
 
     async def get_product_compatibility(
         self,
@@ -232,9 +237,7 @@ class InventoryClient(KiotaRestClient):
         config = self._request_configuration(request_options)
         return await self._run(
             access_token,
-            lambda: self._kiota.inventory_item.by_sku(sku).product_compatibility.put(
-                body, request_configuration=config
-            ),
+            lambda: self._kiota.inventory_item.by_sku(sku).product_compatibility.put(body, request_configuration=config),
         )
 
     async def delete_product_compatibility(
@@ -245,12 +248,11 @@ class InventoryClient(KiotaRestClient):
         request_options: Optional[RequestOptions] = None,
     ) -> None:
         config = self._request_configuration(request_options)
-        return await self._run(
+        await self._run(
             access_token,
             lambda: self._kiota.inventory_item.by_sku(sku).product_compatibility.delete(request_configuration=config),
         )
-
-    # --- inventory item groups ----------------------------------------------
+        return None
 
     async def get_inventory_item_group(
         self,
@@ -262,9 +264,7 @@ class InventoryClient(KiotaRestClient):
         config = self._request_configuration(request_options)
         return await self._run(
             access_token,
-            lambda: self._kiota.inventory_item_group.by_inventory_item_group_key(inventory_item_group_key).get(
-                request_configuration=config
-            ),
+            lambda: self._kiota.inventory_item_group.by_inventory_item_group_key(inventory_item_group_key).get(request_configuration=config),
         )
 
     async def create_or_replace_inventory_item_group(
@@ -278,9 +278,7 @@ class InventoryClient(KiotaRestClient):
         config = self._request_configuration(request_options)
         return await self._run(
             access_token,
-            lambda: self._kiota.inventory_item_group.by_inventory_item_group_key(inventory_item_group_key).put(
-                body, request_configuration=config
-            ),
+            lambda: self._kiota.inventory_item_group.by_inventory_item_group_key(inventory_item_group_key).put(body, request_configuration=config),
         )
 
     async def delete_inventory_item_group(
@@ -291,12 +289,11 @@ class InventoryClient(KiotaRestClient):
         request_options: Optional[RequestOptions] = None,
     ) -> None:
         config = self._request_configuration(request_options)
-        return await self._run(
+        await self._run(
             access_token,
-            lambda: self._kiota.inventory_item_group.by_inventory_item_group_key(inventory_item_group_key).delete(
-                request_configuration=config
-            ),
+            lambda: self._kiota.inventory_item_group.by_inventory_item_group_key(inventory_item_group_key).delete(request_configuration=config),
         )
+        return None
 
     async def bulk_migrate_listing(
         self,
@@ -311,8 +308,6 @@ class InventoryClient(KiotaRestClient):
             lambda: self._kiota.bulk_migrate_listing.post(body, request_configuration=config),
         )
 
-    # --- sku location mapping ------------------------------------------------
-
     async def get_sku_location_mapping(
         self,
         listing_id: str,
@@ -324,9 +319,7 @@ class InventoryClient(KiotaRestClient):
         config = self._request_configuration(request_options)
         return await self._run(
             access_token,
-            lambda: self._kiota.listing.by_listing_id(listing_id).sku.by_sku(sku).locations.get(
-                request_configuration=config
-            ),
+            lambda: self._kiota.listing.by_listing_id(listing_id).sku.by_sku(sku).locations.get(request_configuration=config),
         )
 
     async def create_or_replace_sku_location_mapping(
@@ -339,12 +332,11 @@ class InventoryClient(KiotaRestClient):
         request_options: Optional[RequestOptions] = None,
     ) -> None:
         config = self._request_configuration(request_options)
-        return await self._run(
+        await self._run(
             access_token,
-            lambda: self._kiota.listing.by_listing_id(listing_id).sku.by_sku(sku).locations.put(
-                body, request_configuration=config
-            ),
+            lambda: self._kiota.listing.by_listing_id(listing_id).sku.by_sku(sku).locations.put(body, request_configuration=config),
         )
+        return None
 
     async def delete_sku_location_mapping(
         self,
@@ -355,14 +347,11 @@ class InventoryClient(KiotaRestClient):
         request_options: Optional[RequestOptions] = None,
     ) -> None:
         config = self._request_configuration(request_options)
-        return await self._run(
+        await self._run(
             access_token,
-            lambda: self._kiota.listing.by_listing_id(listing_id).sku.by_sku(sku).locations.delete(
-                request_configuration=config
-            ),
+            lambda: self._kiota.listing.by_listing_id(listing_id).sku.by_sku(sku).locations.delete(request_configuration=config),
         )
-
-    # --- offers --------------------------------------------------------------
+        return None
 
     async def bulk_create_offer(
         self,
@@ -372,7 +361,10 @@ class InventoryClient(KiotaRestClient):
         request_options: Optional[RequestOptions] = None,
     ) -> Optional["BulkOfferResponse"]:
         config = self._request_configuration(request_options)
-        return await self._run(access_token, lambda: self._kiota.bulk_create_offer.post(body, request_configuration=config))
+        return await self._run(
+            access_token,
+            lambda: self._kiota.bulk_create_offer.post(body, request_configuration=config),
+        )
 
     async def bulk_publish_offer(
         self,
@@ -382,7 +374,10 @@ class InventoryClient(KiotaRestClient):
         request_options: Optional[RequestOptions] = None,
     ) -> Optional["BulkPublishResponse"]:
         config = self._request_configuration(request_options)
-        return await self._run(access_token, lambda: self._kiota.bulk_publish_offer.post(body, request_configuration=config))
+        return await self._run(
+            access_token,
+            lambda: self._kiota.bulk_publish_offer.post(body, request_configuration=config),
+        )
 
     async def get_offers(
         self,
@@ -395,15 +390,12 @@ class InventoryClient(KiotaRestClient):
         access_token: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> Optional["Offers"]:
-        qp = OfferRequestBuilder.OfferRequestBuilderGetQueryParameters(
-            format=format,
-            limit=limit,
-            marketplace_id=marketplace_id,
-            offset=offset,
-            sku=sku,
+        query_parameters = OfferRequestBuilder.OfferRequestBuilderGetQueryParameters(format=format, limit=limit, marketplace_id=marketplace_id, offset=offset, sku=sku)
+        config = self._request_configuration(request_options, query_parameters=query_parameters)
+        return await self._run(
+            access_token,
+            lambda: self._kiota.offer.get(request_configuration=config),
         )
-        config = self._request_configuration(request_options, qp)
-        return await self._run(access_token, lambda: self._kiota.offer.get(request_configuration=config))
 
     async def create_offer(
         self,
@@ -413,7 +405,10 @@ class InventoryClient(KiotaRestClient):
         request_options: Optional[RequestOptions] = None,
     ) -> Optional["OfferResponse"]:
         config = self._request_configuration(request_options)
-        return await self._run(access_token, lambda: self._kiota.offer.post(body, request_configuration=config))
+        return await self._run(
+            access_token,
+            lambda: self._kiota.offer.post(body, request_configuration=config),
+        )
 
     async def get_offer(
         self,
@@ -450,10 +445,11 @@ class InventoryClient(KiotaRestClient):
         request_options: Optional[RequestOptions] = None,
     ) -> None:
         config = self._request_configuration(request_options)
-        return await self._run(
+        await self._run(
             access_token,
             lambda: self._kiota.offer.by_offer_id(offer_id).delete(request_configuration=config),
         )
+        return None
 
     async def get_listing_fees(
         self,
@@ -515,24 +511,11 @@ class InventoryClient(KiotaRestClient):
         request_options: Optional[RequestOptions] = None,
     ) -> None:
         config = self._request_configuration(request_options)
-        return await self._run(
+        await self._run(
             access_token,
             lambda: self._kiota.offer.withdraw_by_inventory_item_group.post(body, request_configuration=config),
         )
-
-    # --- inventory locations -------------------------------------------------
-
-    async def get_inventory_locations(
-        self,
-        *,
-        limit: Optional[str] = None,
-        offset: Optional[str] = None,
-        access_token: Optional[str] = None,
-        request_options: Optional[RequestOptions] = None,
-    ) -> Optional["LocationResponse"]:
-        qp = LocationRequestBuilder.LocationRequestBuilderGetQueryParameters(limit=limit, offset=offset)
-        config = self._request_configuration(request_options, qp)
-        return await self._run(access_token, lambda: self._kiota.location.get(request_configuration=config))
+        return None
 
     async def get_inventory_location(
         self,
@@ -544,10 +527,37 @@ class InventoryClient(KiotaRestClient):
         config = self._request_configuration(request_options)
         return await self._run(
             access_token,
-            lambda: self._kiota.location.by_merchant_location_key(merchant_location_key).get(
-                request_configuration=config
-            ),
+            lambda: self._kiota.location.by_merchant_location_key(merchant_location_key).get(request_configuration=config),
         )
+
+    async def create_inventory_location(
+        self,
+        merchant_location_key: str,
+        body: "InventoryLocationFull",
+        *,
+        access_token: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> None:
+        config = self._request_configuration(request_options)
+        await self._run(
+            access_token,
+            lambda: self._kiota.location.by_merchant_location_key(merchant_location_key).post(body, request_configuration=config),
+        )
+        return None
+
+    async def delete_inventory_location(
+        self,
+        merchant_location_key: str,
+        *,
+        access_token: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> None:
+        config = self._request_configuration(request_options)
+        await self._run(
+            access_token,
+            lambda: self._kiota.location.by_merchant_location_key(merchant_location_key).delete(request_configuration=config),
+        )
+        return None
 
     async def disable_inventory_location(
         self,
@@ -555,14 +565,13 @@ class InventoryClient(KiotaRestClient):
         *,
         access_token: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
-    ) -> Optional["DisablePostResponse"]:
+    ) -> None:
         config = self._request_configuration(request_options)
-        return await self._run(
+        await self._run(
             access_token,
-            lambda: self._kiota.location.by_merchant_location_key(merchant_location_key).disable.post(
-                request_configuration=config
-            ),
+            lambda: self._kiota.location.by_merchant_location_key(merchant_location_key).disable.post(request_configuration=config),
         )
+        return None
 
     async def enable_inventory_location(
         self,
@@ -570,13 +579,27 @@ class InventoryClient(KiotaRestClient):
         *,
         access_token: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
-    ) -> Optional["EnablePostResponse"]:
+    ) -> None:
         config = self._request_configuration(request_options)
+        await self._run(
+            access_token,
+            lambda: self._kiota.location.by_merchant_location_key(merchant_location_key).enable.post(request_configuration=config),
+        )
+        return None
+
+    async def get_inventory_locations(
+        self,
+        *,
+        limit: Optional[str] = None,
+        offset: Optional[str] = None,
+        access_token: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Optional["LocationResponse"]:
+        query_parameters = LocationRequestBuilder.LocationRequestBuilderGetQueryParameters(limit=limit, offset=offset)
+        config = self._request_configuration(request_options, query_parameters=query_parameters)
         return await self._run(
             access_token,
-            lambda: self._kiota.location.by_merchant_location_key(merchant_location_key).enable.post(
-                request_configuration=config
-            ),
+            lambda: self._kiota.location.get(request_configuration=config),
         )
 
     async def update_inventory_location(
@@ -588,9 +611,9 @@ class InventoryClient(KiotaRestClient):
         request_options: Optional[RequestOptions] = None,
     ) -> None:
         config = self._request_configuration(request_options)
-        return await self._run(
+        await self._run(
             access_token,
-            lambda: self._kiota.location.by_merchant_location_key(merchant_location_key).update_location_details.post(
-                body, request_configuration=config
-            ),
+            lambda: self._kiota.location.by_merchant_location_key(merchant_location_key).update_location_details.post(body, request_configuration=config),
         )
+        return None
+

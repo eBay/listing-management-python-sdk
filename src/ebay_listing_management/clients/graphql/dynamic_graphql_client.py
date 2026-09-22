@@ -1,7 +1,17 @@
-"""Dynamic GraphQL client — escape hatch, no compile-time typing.
-
-Mirrors com.ebay.listingmanagement.clients.graphql.DynamicGraphQLClient.
-"""
+# Copyright 2026 eBay Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""Dynamic GraphQL client — escape hatch, no compile-time typing."""
 
 from __future__ import annotations
 
@@ -30,11 +40,7 @@ class DynamicGraphQLClient:
         access_token: str | None = None,
         request_options: RequestOptions | None = None,
     ) -> JSONValue:
-        token = (
-            access_token
-            or TokenContext.get()
-            or self._config.get_access_token()
-        )
+        token = access_token or TokenContext.get() or self._config.get_access_token()
         if not token:
             raise ListingManagementException(
                 "No access token. Pass access_token or set "
@@ -49,7 +55,9 @@ class DynamicGraphQLClient:
         if request_options is not None:
             headers.update(request_options.get_headers())
 
-        async with httpx.AsyncClient() as client:
+        async with httpx.AsyncClient(
+            timeout=httpx.Timeout(10.0, connect=10.0, read=30.0, write=30.0)
+        ) as client:
             response = await client.post(
                 self._config.get_graphql_base_url(),
                 json={"query": query, "variables": variables or {}},
@@ -61,8 +69,6 @@ class DynamicGraphQLClient:
                 f"GraphQL HTTP {response.status_code}: {response.text}"
             )
 
-        # HTTPX's JSON decoder only produces JSON values; narrow its untyped
-        # boundary once, then validate the GraphQL envelope before using it.
         payload = cast(JSONValue, response.json())
         if not isinstance(payload, dict):
             raise GraphQLException(["Expected a GraphQL response object"])

@@ -1,8 +1,17 @@
-"""Main facade for the Listing Management SDK.
-
-Mirrors com.ebay.listingmanagement.ListingManagementClient.
-Provides unified access to Feed, Inventory, Media, Stores REST APIs and GraphQL.
-"""
+# Copyright 2026 eBay Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""Main facade for the Listing Management SDK."""
 
 from __future__ import annotations
 
@@ -30,34 +39,15 @@ from .generated_kiota.inventory.inventory_api_client import InventoryApiClient
 from .generated_kiota.media.media_api_client import MediaApiClient
 from .generated_kiota.stores.stores_api_client import StoresApiClient
 
-# TypeVar for Kiota API client classes that accept a RequestAdapter
 T = TypeVar("T", FeedApiClient, InventoryApiClient, MediaApiClient, StoresApiClient)
 
 
 class ListingManagementClient:
-    """Facade exposing feed, inventory, media, stores REST APIs and graphQL client.
-
-    Mirrors com.ebay.listingmanagement.ListingManagementClient.
-    
-    Timeouts (matching Java implementation):
-    - Connect timeout: 10 seconds
-    - Read/Write timeout: 30 seconds
-
-    Example:
-        config = ListingManagementConfiguration()
-        config.set_access_token("your-token")
-        sdk = ListingManagementClient(config)
-        items = await sdk.inventory.get_inventory_items(limit="10")
-        await sdk.close()
-    """
-
     def __init__(self, config: ListingManagementConfiguration | None = None) -> None:
         if config is None:
             config = ListingManagementConfiguration()
         self.configuration = config
 
-        # Create shared HTTP client for REST APIs with timeout configuration.
-        # Matches Java: connectTimeout(10, TimeUnit.SECONDS), readTimeout(30s), writeTimeout(30s)
         verify_tls = os.getenv("EBAY_QA_TLS_VERIFY", "true").lower() != "false"
         self._rest_http_client: httpx.AsyncClient = httpx.AsyncClient(
             timeout=httpx.Timeout(10.0, connect=10.0, read=30.0, write=30.0),
@@ -78,15 +68,6 @@ class ListingManagementClient:
         self.stores = StoresClient(
             self._create_kiota_client(StoresApiClient, auth, config.get_stores_base_url()), config
         )
-
-        # Create separate HTTP client for GraphQL (matches Java apolloHttpClient).
-        # Will be passed to GraphQL client for lifecycle management.
-        self._graphql_http_client: httpx.AsyncClient = httpx.AsyncClient(
-            timeout=httpx.Timeout(10.0, connect=10.0, read=30.0, write=30.0),
-            limits=httpx.Limits(max_connections=100, max_keepalive_connections=20),
-            verify=verify_tls,
-        )
-
         dynamic = DynamicGraphQLClient(config)
         self.graphql: ListingGraphQLClient = ListingGraphQLClient(dynamic, config)
 
@@ -96,20 +77,17 @@ class ListingManagementClient:
         auth: BaseBearerTokenAuthenticationProvider,
         base_url: str,
     ) -> T:
-        """Create a Kiota API client with proper authentication and base URL.
-        
-        Uses the shared HTTP client to pool connections across REST endpoints.
-        
-        Args:
-            client_type: The Kiota API client class (FeedApiClient, etc.)
-            auth: Bearer token authentication provider
-            base_url: Base URL for the API endpoint
-            
-        Returns:
-            Instantiated and configured API client
-        """
         adapter = HttpxRequestAdapter(auth, base_url=base_url, http_client=self._rest_http_client)
         adapter.base_url = base_url
         client = client_type(adapter)
         client.path_parameters["base_url"] = base_url
         return client
+
+
+    async def aclose(self) -> None:
+        await self._rest_http_client.aclose()
+        await self.graphql.aclose()
+
+    async def close(self) -> None:
+        await self.aclose()
+
