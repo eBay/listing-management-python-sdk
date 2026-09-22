@@ -1,0 +1,110 @@
+{
+  "feed": {
+    "createFeed": {
+      "method": "POST",
+      "path": "/sell/feed/v1/feed"
+    },
+    "getFeed": {
+      "method": "GET",
+      "path": "/sell/feed/v1/feed/{feed_id}"
+    },
+    "getFeedTasks": {
+      "method": "GET",
+      "path": "/sell/feed/v1/feed_task"
+    },
+    "getTasks": {
+      "method": "GET",
+      "path": "/sell/feed/v1/task"
+    },
+    "getTaskFeedStatusByTaskId": {
+      "method": "GET",
+      "path": "/sell/feed/v1/feed_task/{task_id}"
+    }
+  },
+  "inventory": {
+    "createInventoryItem": {
+      "method": "POST",
+      "path": "/sell/inventory/v1/inventory_item"
+    },
+    "deleteInventoryItem": {
+      "method": "DELETE",
+      "path": "/sell/inventory/v1/inventory_item/{sku}"
+    },
+    "getInventoryItem": {
+      "method": "GET",
+      "path": "/sell/inventory/v1/inventory_item/{sku}"
+    },
+    "getInventoryItems": {
+      "method": "GET",
+      "path": "/sell/inventory/v1/inventory_item"
+    },
+    "getOffers": {
+      "method": "GET",
+      "path": "/sell/inventory/v1/offer"
+    },
+    "getInventoryLocations": {
+      "method": "GET",
+      "path": "/sell/inventory/v1/location"
+    },
+    "updateInventoryItem": {
+      "method": "PATCH",
+      "path": "/sell/inventory/v1/inventory_item/{sku}"
+    }
+  },
+  "media": {
+    "getImage": {
+      "method": "GET",
+      "path": "/commerce/media/v1_beta/image/{image_id}"
+    },
+    "createVideoDocument": {
+      "method": "POST",
+      "path": "/commerce/media/v1/video_document"
+    },
+    "downloadDocument": {
+      "method": "GET",
+      "path": "/commerce/media/v1/documents/{document_id}"
+    },
+    "getDocuments": {
+      "method": "GET",
+      "path": "/commerce/media/v1/documents"
+    },
+    "uploadDocument": {
+      "method": "POST",
+      "path": "/commerce/media/v1/documents"
+    },
+    "downloadPostOrderDocument": {
+      "method": "GET",
+      "path": "/commerce/media/v1/post_order/documents/{document_id}"
+    },
+    "removePostOrderDocument": {
+      "method": "DELETE",
+      "path": "/commerce/media/v1/post_order/documents/{document_id}"
+    },
+    "uploadPostOrderDocument": {
+      "method": "POST",
+      "path": "/commerce/media/v1/post_order/documents"
+    }
+  },
+  "stores": {
+    "createStore": {
+      "method": "POST",
+      "path": "/sell/stores/v1/store"
+    },
+    "deleteStore": {
+      "method": "DELETE",
+      "path": "/sell/stores/v1/store/{store_id}"
+    },
+    "getStore": {
+      "method": "GET",
+      "path": "/sell/stores/v1/store/{store_id}"
+    },
+    "getStores": {
+      "method": "GET",
+      "path": "/sell/stores/v1/store"
+    },
+    "updateStore": {
+      "method": "PATCH",
+      "path": "/sell/stores/v1/store/{store_id}"
+    }
+  }
+}

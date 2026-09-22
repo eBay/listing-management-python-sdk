@@ -1,0 +1,36 @@
+query SellerListings($input: SellerListingsInput!) {
+  sellerListings(input: $input) {
+    __typename
+    ... on ListingsSuccess {
+      listings {
+        __typename
+        ... on ListingSuccess {
+          listingId
+          listing {
+            listingId
+            marketplace
+            sellerProduct {
+              title
+            }
+            items {
+              itemId
+              sku
+            }
+          }
+        }
+        ... on ListingPartialSuccess {
+          listingId
+          errors {
+            errorCode
+            errorMessage
+          }
+        }
+      }
+    }
+    ... on ListingIdsMaxLimitError {
+      errorCode
+      errorMessage
+      maxAllowed
+    }
+  }
+}
