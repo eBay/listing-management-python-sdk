@@ -1,7 +1,4 @@
-"""eBay Listing Management SDK for Python.
-
-Mirrors the Java SDK API surface (com.ebay.listingmanagement).
-"""
+"""eBay Listing Management SDK for Python."""
 
 from __future__ import annotations
 

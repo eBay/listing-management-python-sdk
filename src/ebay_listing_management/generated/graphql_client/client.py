@@ -1,3 +1,17 @@
+# Copyright 2026 eBay Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 from typing import Any, Optional, Union
 
 from .async_base_client import AsyncBaseClient
@@ -1412,40 +1426,145 @@ class ListingGraphQLGeneratedClient(AsyncBaseClient):
         query = gql("""
             query SellerListings($input: SellerListingsInput!) {
               sellerListings(input: $input) {
-                __typename
-                ... on ListingsSuccess {
-                  listings {
-                    __typename
-                    ... on ListingSuccess {
-                      listingId
-                      listing {
-                        __typename
-                        listingId
-                        marketplace
-                        sellerProduct {
-                          title
-                        }
-                        items {
-                          itemId
-                          sku
-                        }
-                      }
-                    }
-                    ... on ListingPartialSuccess {
-                      listingId
-                      errors {
-                        __typename
-                        errorCode
-                        errorMessage
-                      }
+                listings {
+                  __typename
+                  ... on ListingSuccess {
+                    listingId
+                    listing {
+                      __typename
+                      ...ListingFields
                     }
                   }
                 }
-                ... on ListingIdsMaxLimitError {
-                  errorCode
-                  errorMessage
-                  maxAllowed
+              }
+            }
+
+            fragment ListingFields on ListingV2 {
+              sellerProduct {
+                title
+                ebayGeneratedTitle
+                description
+                images {
+                  ebayImageUrl
+                  externalImageUrl
+                  order
                 }
+              }
+              listingId
+              marketplace
+              listingTerms {
+                listingFormat
+                lifecycleTerms {
+                  listingDurationInDays
+                  createdAt
+                  actualEndAt
+                  endListingReason
+                  listingStatus
+                  scheduledEndAt
+                  startAt
+                }
+                listingFulfillmentTerms {
+                  inStorePickupSupported
+                  globalShippingSupported
+                  freeShippingAvailable
+                  digitalDeliverySupported
+                  packageSpecifications {
+                    irregularPackage
+                    listingPackageType
+                    listingUnitOfMeasure
+                    packageDimensions {
+                      height
+                      length
+                      unit
+                      width
+                    }
+                    packageWeight {
+                      majorUnit
+                      minorUnit
+                      unit
+                    }
+                  }
+                  shippingTerms {
+                    buyerResponsibleForShipping
+                    handlingTimeDuration
+                    includedShipToLocations {
+                      country
+                      continent
+                      sellerShippingRegion
+                    }
+                    excludedShipToLocations {
+                      continent
+                      country
+                      sellerShippingRegion
+                    }
+                  }
+                }
+                listingReturnTerms {
+                  businessPolicy {
+                    businessPolicyId
+                    description
+                    marketplace
+                    name
+                  }
+                  domesticReturnTerms {
+                    listingRefundMethod
+                    returnAccepted
+                    returnDuration
+                    returnShipmentInvoicee
+                  }
+                  returnInstructions
+                  internationalReturnTerms {
+                    listingRefundMethod
+                    returnAccepted
+                    returnDuration
+                    returnShipmentInvoicee
+                  }
+                }
+                listingPaymentTerms {
+                  businessPolicy {
+                    businessPolicyId
+                  }
+                  immediatePay
+                  paymentInstructions
+                }
+                internationalSiteVisibility
+                hideParticipation
+                visualEnhancements {
+                  boldTitle
+                  galleryPlus
+                  subtitle
+                }
+                bestOfferTerms {
+                  acceptBestOffer
+                  autoAcceptThresholdAmount {
+                    original {
+                      currency
+                      value
+                    }
+                  }
+                  autoDeclineThresholdAmount {
+                    original {
+                      currency
+                      value
+                    }
+                  }
+                }
+                taxTerms {
+                  salesTaxApplicableToShipping
+                  salesTaxJurisdictionId
+                  salesTaxPercentage
+                  salesTaxTableUsed
+                  thirdPartyTaxCategoryCode
+                  vatPercentage
+                  vatRecognizedBusinessSeller
+                  vatRestrictedToBusinessUser
+                }
+                itemLocation {
+                  country
+                  location
+                  postalCode
+                }
+                totalQuantityAvailable
               }
             }
             """)

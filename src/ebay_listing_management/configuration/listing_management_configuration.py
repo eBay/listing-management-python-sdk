@@ -1,7 +1,17 @@
-"""SDK configuration.
-
-Mirrors com.ebay.listingmanagement.configuration.ListingManagementConfiguration.
-"""
+# Copyright 2026 eBay Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""SDK configuration for Listing Management."""
 
 from __future__ import annotations
 
@@ -12,8 +22,6 @@ from .request_options import RequestOptions
 
 
 class ListingManagementConfiguration:
-    """SDK configuration: access token, base URLs, default headers."""
-
     def __init__(
         self,
         feed_base_url: str | None = None,
@@ -23,18 +31,6 @@ class ListingManagementConfiguration:
         graphql_base_url: str | None = None,
         allowed_hosts: Iterable[str] | None = None,
     ) -> None:
-        """Initialize SDK configuration.
-        
-        Args:
-            feed_base_url: Base URL for Feed API (default: https://api.ebay.com/sell/feed/v1)
-            inventory_base_url: Base URL for Inventory API (default: https://api.ebay.com/sell/inventory/v1)
-            media_base_url: Base URL for Media API (default: https://apim.ebay.com/commerce/media/v1_beta)
-            stores_base_url: Base URL for Stores API (default: https://api.ebay.com/sell/stores/v1)
-            graphql_base_url: Base URL for GraphQL API (default: https://api.ebay.com/graphql)
-            
-        Raises:
-            ValueError: If any URL host is not in the allowed hosts list.
-        """
         self.access_token: str | None = None
         self.default_request_options: RequestOptions = RequestOptions()
         self.allowed_hosts = set(allowed_hosts or ())
@@ -57,10 +53,10 @@ class ListingManagementConfiguration:
     def get_allowed_hosts(self) -> set[str]:
         return {
             "api.ebay.com",
-            "apim.ebay.com",
-            "apiz.ebay.com",
             "api.sandbox.ebay.com",
+            "apim.ebay.com",
             "apim.sandbox.ebay.com",
+            "apiz.ebay.com",
             "apiz.sandbox.ebay.com",
             "graphqlapi.sandbox.ebay.com",
         } | self.allowed_hosts
@@ -84,23 +80,13 @@ class ListingManagementConfiguration:
         self.graphql_base_url = self._validate_host(url)
 
     def _validate_host(self, url: str) -> str:
-        """Validate that the URL host is in the allowed list.
-        
-        Args:
-            url: The URL to validate.
-            
-        Returns:
-            The validated URL.
-            
-        Raises:
-            ValueError: If URL host is not in allowed hosts or URL is invalid.
-        """
         try:
             parsed = urlparse(url)
             if not parsed.hostname or parsed.hostname not in self.get_allowed_hosts():
                 raise ValueError(f"URL host not in allowed list: {url}")
         except ValueError:
             raise
-        except Exception as e:
-            raise ValueError(f"Invalid URL: {url}") from e
+        except Exception as error:
+            raise ValueError(f"Invalid URL: {url}") from error
         return url
+

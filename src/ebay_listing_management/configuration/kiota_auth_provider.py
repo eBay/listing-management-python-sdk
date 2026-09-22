@@ -1,8 +1,19 @@
-"""Bearer token provider.
+# Copyright 2026 eBay Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""Bearer token provider for Kiota request adapters.
 
-Bridges TokenContext + config.access_token into a resolver for HTTP requests.
-Per-call token from TokenContext wins; static config.access_token is fallback.
-Mirrors com.ebay.listingmanagement.configuration.KiotaAuthProvider.
+Per-call TokenContext wins; ListingManagementConfiguration.access_token is the fallback.
 """
 
 from __future__ import annotations
@@ -34,18 +45,7 @@ class KiotaAuthProvider(AccessTokenProvider):
         uri: str,
         additional_authentication_context: dict[str, object] | None = None,
     ) -> str:
-        """Get authorization token for a URI.
-        
-        This implementation ignores the uri and additional_authentication_context parameters
-        as per the AccessTokenProvider interface, using TokenContext or config instead.
-        
-        Args:
-            uri: The URI to authorize (required by AccessTokenProvider interface, not used).
-            additional_authentication_context: Additional context (required by AccessTokenProvider interface, not used).
-            
-        Returns:
-            Bearer token from TokenContext or config.
-        """
+        _ = (uri, additional_authentication_context)
         return self.get_authorization_token_sync()
 
     def get_allowed_hosts_validator(self) -> AllowedHostsValidator:

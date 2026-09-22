@@ -1,7 +1,20 @@
+# Copyright 2026 eBay Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 """Typed Stores REST wrapper.
 
-One method per operationId, delegating to the generated Kiota ``StoresApiClient``.
-Mirrors com.ebay.listingmanagement.clients.rest.StoresClient.
+One method per operationId, delegating to the generated Kiota
+`StoresApiClient`.
 """
 
 from __future__ import annotations
@@ -41,20 +54,10 @@ if TYPE_CHECKING:
         RenameStoreCategoryRequestType,
     )
 
-
 class StoresClient(KiotaRestClient):
     def __init__(self, kiota: StoresApiClient, config: ListingManagementConfiguration) -> None:
         super().__init__(config)
         self._kiota = kiota
-
-    async def get_store(
-        self,
-        *,
-        access_token: Optional[str] = None,
-        request_options: Optional[RequestOptions] = None,
-    ) -> Optional["GetStoreResponseType"]:
-        config = self._request_configuration(request_options)
-        return await self._run(access_token, lambda: self._kiota.store.get(request_configuration=config))
 
     async def get_store_categories(
         self,
@@ -63,7 +66,10 @@ class StoresClient(KiotaRestClient):
         request_options: Optional[RequestOptions] = None,
     ) -> Optional["GetStoreCategoriesResponseType"]:
         config = self._request_configuration(request_options)
-        return await self._run(access_token, lambda: self._kiota.store.categories.get(request_configuration=config))
+        return await self._run(
+            access_token,
+            lambda: self._kiota.store.categories.get(request_configuration=config),
+        )
 
     async def add_store_category(
         self,
@@ -73,10 +79,11 @@ class StoresClient(KiotaRestClient):
         request_options: Optional[RequestOptions] = None,
     ) -> None:
         config = self._request_configuration(request_options)
-        return await self._run(
+        await self._run(
             access_token,
             lambda: self._kiota.store.categories.post(body, request_configuration=config),
         )
+        return None
 
     async def rename_store_category(
         self,
@@ -87,10 +94,11 @@ class StoresClient(KiotaRestClient):
         request_options: Optional[RequestOptions] = None,
     ) -> None:
         config = self._request_configuration(request_options)
-        return await self._run(
+        await self._run(
             access_token,
             lambda: self._kiota.store.categories.by_category_id(category_id).put(body, request_configuration=config),
         )
+        return None
 
     async def delete_store_category(
         self,
@@ -101,32 +109,23 @@ class StoresClient(KiotaRestClient):
         request_options: Optional[RequestOptions] = None,
     ) -> None:
         config = self._request_configuration(request_options)
-        return await self._run(
+        await self._run(
             access_token,
             lambda: self._kiota.store.categories.by_category_id(category_id).delete(body, request_configuration=config),
         )
+        return None
 
-    async def move_store_category(
+    async def get_store(
         self,
-        body: "MoveStoreCategoryRequestType",
         *,
         access_token: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
-    ) -> None:
+    ) -> Optional["GetStoreResponseType"]:
         config = self._request_configuration(request_options)
         return await self._run(
             access_token,
-            lambda: self._kiota.store.categories.move_category.post(body, request_configuration=config),
+            lambda: self._kiota.store.get(request_configuration=config),
         )
-
-    async def get_store_tasks(
-        self,
-        *,
-        access_token: Optional[str] = None,
-        request_options: Optional[RequestOptions] = None,
-    ) -> Optional["GetStoreTasksResponseType"]:
-        config = self._request_configuration(request_options)
-        return await self._run(access_token, lambda: self._kiota.store.tasks.get(request_configuration=config))
 
     async def get_store_task(
         self,
@@ -140,3 +139,30 @@ class StoresClient(KiotaRestClient):
             access_token,
             lambda: self._kiota.store.tasks.by_task_id(task_id).get(request_configuration=config),
         )
+
+    async def get_store_tasks(
+        self,
+        *,
+        access_token: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Optional["GetStoreTasksResponseType"]:
+        config = self._request_configuration(request_options)
+        return await self._run(
+            access_token,
+            lambda: self._kiota.store.tasks.get(request_configuration=config),
+        )
+
+    async def move_store_category(
+        self,
+        body: "MoveStoreCategoryRequestType",
+        *,
+        access_token: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> None:
+        config = self._request_configuration(request_options)
+        await self._run(
+            access_token,
+            lambda: self._kiota.store.categories.move_category.post(body, request_configuration=config),
+        )
+        return None
+
