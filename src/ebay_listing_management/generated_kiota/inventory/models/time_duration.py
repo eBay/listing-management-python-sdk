@@ -24,7 +24,7 @@ if TYPE_CHECKING:
 @dataclass
 class TimeDuration(AdditionalDataHolder, Parsable):
     """
-    This type is used to indicate the fulfillment time for an In-Store Pickup order, or for an order than will be shipped to the buyer.
+    This type is used to indicate the fulfillment time for an order that will be shipped to the buyer.
     """
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)

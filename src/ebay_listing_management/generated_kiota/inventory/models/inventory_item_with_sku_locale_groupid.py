@@ -34,7 +34,7 @@ class InventoryItemWithSkuLocaleGroupid(AdditionalDataHolder, Parsable):
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
 
-    # This container is used to specify the quantity of the inventory item that are available for purchase if the item will be shipped to the buyer, and the quantity of the inventory item that are available for In-Store Pickup at one or more of the merchant's physical stores.
+    # This container is used to specify the quantity of the inventory item that is available for purchase if the item will be shipped to the buyer.
     availability: Optional[AvailabilityWithAll] = None
     # This enumeration value indicates the condition of the item. Supported item condition values will vary by eBay site and category.<br><br>Since the condition of an inventory item must be specified before being published in an offer, this field is always returned in the 'Get' calls for SKUs that are part of a published offer. If a SKU is not part of a published offer, this field will only be returned if set for the inventory item.
     condition: Optional[ConditionEnum] = None

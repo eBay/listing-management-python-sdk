@@ -15,7 +15,6 @@
 
 from __future__ import annotations
 
-import os
 from collections.abc import Awaitable, Callable
 from typing import Optional, TypeVar, Union
 
@@ -25,9 +24,8 @@ from ...configuration.listing_management_configuration import (
     ListingManagementConfiguration,
 )
 from ...configuration.request_options import RequestOptions
-from ...configuration.token_context import TokenContext
+from ...configuration.token_context import TokenContext, resolve_access_token
 from ...exceptions.graphql_exception import GraphQLException
-from ...exceptions.listing_management_exception import ListingManagementException
 from ...generated.graphql_client import (
     BulkUpdateInventory,
     BulkUpdateInventoryInput,
@@ -73,16 +71,18 @@ class ListingGraphQLClient:
         self,
         dynamic: DynamicGraphQLClient,
         config: ListingManagementConfiguration,
+        http_client: httpx.AsyncClient | None = None,
     ) -> None:
         self._dynamic = dynamic
         self._config = config
-        verify_tls = os.getenv("EBAY_QA_TLS_VERIFY", "true").lower() != "false"
+        self._owns_http_client = http_client is None
         self._client = ListingGraphQLGeneratedClient(
             url=config.get_graphql_base_url(),
-            http_client=httpx.AsyncClient(
+            http_client=http_client  # type: ignore[arg-type]
+            or httpx.AsyncClient(
                 timeout=httpx.Timeout(10.0, connect=10.0, read=30.0, write=30.0),
-                verify=verify_tls,
-            ),  # type: ignore[arg-type]
+                verify=True,
+            ),
         )
 
     async def _run(
@@ -92,12 +92,7 @@ class ListingGraphQLClient:
         access_token: Optional[str],
         request_options: Optional[RequestOptions],
     ) -> T:
-        token = access_token or TokenContext.get() or self._config.get_access_token()
-        if not token:
-            raise ListingManagementException(
-                "No access token. Pass access_token or set "
-                "ListingManagementConfiguration.access_token."
-            )
+        token = resolve_access_token(access_token, self._config.get_access_token())
         headers = httpx.Headers(self._config.get_default_request_options().get_headers())
         if request_options is not None:
             headers.update(request_options.get_headers())
@@ -303,8 +298,17 @@ class ListingGraphQLClient:
         access_token: str | None = None,
         request_options: RequestOptions | None = None,
     ) -> JSONValue:
+        """Execute an arbitrary GraphQL query or mutation (escape hatch).
+
+        WARNING — GraphQL injection risk. Never interpolate user-supplied input
+        directly into the query string. Always pass dynamic values via
+        variables so the server handles escaping. This method is
+        intentionally unsafe and untyped; prefer the generated operations when
+        they cover the query.
+        """
         return await self._dynamic.execute(query, variables, access_token, request_options)
 
     async def aclose(self) -> None:
-        await self._client.http_client.aclose()
+        if self._owns_http_client:
+            await self._client.http_client.aclose()
 

@@ -20,6 +20,17 @@ from urllib.parse import urlparse
 
 from .request_options import RequestOptions
 
+DEFAULT_ALLOWED_HOSTS = frozenset(
+    {
+            "api.ebay.com",
+            "api.sandbox.ebay.com",
+            "apim.ebay.com",
+            "apim.sandbox.ebay.com",
+            "apiz.ebay.com",
+            "apiz.sandbox.ebay.com",
+    }
+)
+
 
 class ListingManagementConfiguration:
     def __init__(
@@ -30,16 +41,22 @@ class ListingManagementConfiguration:
         stores_base_url: str | None = None,
         graphql_base_url: str | None = None,
         allowed_hosts: Iterable[str] | None = None,
+        http_allowed_hosts: Iterable[str] | None = None,
     ) -> None:
         self.access_token: str | None = None
         self.default_request_options: RequestOptions = RequestOptions()
         self.allowed_hosts = set(allowed_hosts or ())
+        self._http_allowed_hosts = set(http_allowed_hosts or ())
 
         self.feed_base_url = self._validate_host(feed_base_url or "https://api.ebay.com/sell/feed/v1")
         self.inventory_base_url = self._validate_host(inventory_base_url or "https://api.ebay.com/sell/inventory/v1")
         self.media_base_url = self._validate_host(media_base_url or "https://apim.ebay.com/commerce/media/v1_beta")
         self.stores_base_url = self._validate_host(stores_base_url or "https://api.ebay.com/sell/stores/v1")
         self.graphql_base_url = self._validate_host(graphql_base_url or "https://api.ebay.com/graphql")
+
+    def __repr__(self) -> str:
+        token = "[REDACTED]" if self.access_token else None
+        return f"ListingManagementConfiguration(access_token={token!r})"
 
     def set_access_token(self, token: str) -> None:
         self.access_token = token
@@ -51,15 +68,7 @@ class ListingManagementConfiguration:
         return self.default_request_options
 
     def get_allowed_hosts(self) -> set[str]:
-        return {
-            "api.ebay.com",
-            "api.sandbox.ebay.com",
-            "apim.ebay.com",
-            "apim.sandbox.ebay.com",
-            "apiz.ebay.com",
-            "apiz.sandbox.ebay.com",
-            "graphqlapi.sandbox.ebay.com",
-        } | self.allowed_hosts
+        return set(DEFAULT_ALLOWED_HOSTS) | self.allowed_hosts
 
     def get_feed_base_url(self) -> str:
         return self.feed_base_url
@@ -82,11 +91,13 @@ class ListingManagementConfiguration:
     def _validate_host(self, url: str) -> str:
         try:
             parsed = urlparse(url)
-            if not parsed.hostname or parsed.hostname not in self.get_allowed_hosts():
-                raise ValueError(f"URL host not in allowed list: {url}")
-        except ValueError:
-            raise
         except Exception as error:
             raise ValueError(f"Invalid URL: {url}") from error
+        if parsed.scheme != "https" and not (
+            parsed.scheme == "http" and parsed.hostname in self._http_allowed_hosts
+        ):
+            raise ValueError(f"URL must use https: {url}")
+        if not parsed.hostname or parsed.hostname not in self.get_allowed_hosts():
+            raise ValueError(f"URL host not in allowed list: {url}")
         return url
 
