@@ -30,9 +30,9 @@ class LocationDetails(AdditionalDataHolder, Parsable):
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
 
-    # This required container sets the physical address of an inventory location. Except in the case store or fulfillment center location, a full address is not a requirement when setting up a location. For warehouse locations, the fields required in this container are either of the following sets:<ul><li><b>city</b>, <b>stateOrProvince</b>, and <b>country</b></li><li><b>postalCode</b> and <b>country</b></li></ul>
+    # This required container sets the physical address of an inventory location. Except in the case of a fulfillment center location, a full address is not a requirement when setting up a location. For warehouse locations, the fields required in this container are either of the following sets:<ul><li><b>city</b>, <b>stateOrProvince</b>, and <b>country</b></li><li><b>postalCode</b> and <b>country</b></li></ul>
     address: Optional[Address] = None
-    # This container is used to set the Global Positioning System (GPS) latitude and longitude coordinates for the inventory location.<br><br>Geographical coordinates are required for the location of In-Store Pickup inventory. 
+    # This container is used to set the Global Positioning System (GPS) latitude and longitude coordinates for the inventory location. Geo-coordinates are used for FULFILLMENT_CENTER locations for delivery route-planning purposes (shorter distance to buyer generally means faster delivery). They are optional for WAREHOUSE locations.
     geo_coordinates: Optional[GeoCoordinates] = None
     
     @staticmethod

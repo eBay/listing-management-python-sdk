@@ -17,6 +17,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from kiota_abstractions.serialization import AdditionalDataHolder, Parsable, ParseNode, SerializationWriter
 from typing import Any, Optional, TYPE_CHECKING, Union
+from warnings import warn
 
 if TYPE_CHECKING:
     from .pickup_at_location_availability import PickupAtLocationAvailability
@@ -25,12 +26,12 @@ if TYPE_CHECKING:
 @dataclass
 class Availability(AdditionalDataHolder, Parsable):
     """
-    This type is used to specify the quantity of the inventory item that is available for purchase if the item will be shipped to the buyer, and the quantity of the inventory item that is available for In-Store Pickup at one or more of the merchant's physical stores. In-Store Pickup is only available to large merchants selling on the US, UK, Germany, and Australia sites.
+    This type is used to specify the quantity of the inventory item that is available for purchase if the item will be shipped to the buyer.
     """
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
 
-    # This container consists of an array of one or more of the merchant's physical store locations where the inventory item is available for In-Store Pickup orders. The merchant's location, the quantity available, and the fulfillment time (how soon the item will be ready for pickup after the order takes place) are all in this container. In-Store Pickup is only available to large merchants selling on the US, UK, Germany, and Australia sites.
+    # <b>Deprecated.</b> Do not use as STORE location types are no longer supported.
     pickup_at_location_availability: Optional[list[PickupAtLocationAvailability]] = None
     # This container specifies the quantity of the inventory item that are available for purchase across one or more eBay marketplaces.
     ship_to_location_availability: Optional[ShipToLocationAvailability] = None

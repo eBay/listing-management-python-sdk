@@ -11,7 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Dynamic GraphQL client — escape hatch, no compile-time typing."""
+"""Dynamic GraphQL client — escape hatch, no compile-time typing.
+
+WARNING — GraphQL injection risk. Never interpolate user-supplied input
+directly into the query string. Always pass dynamic values via variables
+so the server handles escaping.
+"""
 
 from __future__ import annotations
 
@@ -23,7 +28,7 @@ from ...configuration.listing_management_configuration import (
     ListingManagementConfiguration,
 )
 from ...configuration.request_options import RequestOptions
-from ...configuration.token_context import TokenContext
+from ...configuration.token_context import resolve_access_token
 from ...exceptions.graphql_exception import GraphQLException
 from ...exceptions.listing_management_exception import ListingManagementException
 from .json_types import JSONValue
@@ -40,23 +45,25 @@ class DynamicGraphQLClient:
         access_token: str | None = None,
         request_options: RequestOptions | None = None,
     ) -> JSONValue:
-        token = access_token or TokenContext.get() or self._config.get_access_token()
-        if not token:
-            raise ListingManagementException(
-                "No access token. Pass access_token or set "
-                "ListingManagementConfiguration.access_token."
-            )
+        """Execute an arbitrary GraphQL query or mutation.
+
+        WARNING — GraphQL injection risk. Never interpolate user-supplied input
+        directly into ``query``. Always pass dynamic values via ``variables``
+        so the server handles escaping.
+        """
+        token = resolve_access_token(access_token, self._config.get_access_token())
 
         headers = {
-            "Authorization": f"Bearer {token}",
             "Content-Type": "application/json",
             **self._config.get_default_request_options().get_headers(),
         }
         if request_options is not None:
             headers.update(request_options.get_headers())
+        headers["Authorization"] = f"Bearer {token}"
 
         async with httpx.AsyncClient(
-            timeout=httpx.Timeout(10.0, connect=10.0, read=30.0, write=30.0)
+            timeout=httpx.Timeout(10.0, connect=10.0, read=30.0, write=30.0),
+            verify=True,
         ) as client:
             response = await client.post(
                 self._config.get_graphql_base_url(),

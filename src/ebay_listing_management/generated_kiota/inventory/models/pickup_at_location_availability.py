@@ -17,6 +17,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from kiota_abstractions.serialization import AdditionalDataHolder, Parsable, ParseNode, SerializationWriter
 from typing import Any, Optional, TYPE_CHECKING, Union
+from warnings import warn
 
 if TYPE_CHECKING:
     from .availability_type_enum import AvailabilityTypeEnum
@@ -25,7 +26,7 @@ if TYPE_CHECKING:
 @dataclass
 class PickupAtLocationAvailability(AdditionalDataHolder, Parsable):
     """
-    This type is used to specify/indicate the quantity of the inventory item that is available for an In-Store Pickup order at the merchant's physical store (specified by the <strong>merchantLocationKey</strong> field).
+    <b>Deprecated.</b> Do not use as STORE location types are no longer supported.
     """
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)

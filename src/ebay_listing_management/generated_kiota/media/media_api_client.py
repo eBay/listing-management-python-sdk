@@ -55,7 +55,7 @@ class MediaApiClient(BaseRequestBuilder):
         register_default_deserializer(TextParseNodeFactory)
         register_default_deserializer(FormParseNodeFactory)
         if not self.request_adapter.base_url:
-            self.request_adapter.base_url = "https://apim.ebay.com/commerce/media/v1_beta"
+            self.request_adapter.base_url = "https://apim.ebay.com{basePath}"
         self.path_parameters["base_url"] = self.request_adapter.base_url
     
     @property

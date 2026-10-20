@@ -15,7 +15,6 @@
 
 from __future__ import annotations
 
-import os
 from typing import TypeVar
 
 import httpx
@@ -48,11 +47,10 @@ class ListingManagementClient:
             config = ListingManagementConfiguration()
         self.configuration = config
 
-        verify_tls = os.getenv("EBAY_QA_TLS_VERIFY", "true").lower() != "false"
         self._rest_http_client: httpx.AsyncClient = httpx.AsyncClient(
             timeout=httpx.Timeout(10.0, connect=10.0, read=30.0, write=30.0),
             limits=httpx.Limits(max_connections=100, max_keepalive_connections=20),
-            verify=verify_tls,
+            verify=True,
         )
 
         auth = BaseBearerTokenAuthenticationProvider(KiotaAuthProvider(config))
@@ -69,7 +67,16 @@ class ListingManagementClient:
             self._create_kiota_client(StoresApiClient, auth, config.get_stores_base_url()), config
         )
         dynamic = DynamicGraphQLClient(config)
-        self.graphql: ListingGraphQLClient = ListingGraphQLClient(dynamic, config)
+        self._graphql_http_client: httpx.AsyncClient = httpx.AsyncClient(
+            timeout=httpx.Timeout(10.0, connect=10.0, read=30.0, write=30.0),
+            limits=httpx.Limits(max_connections=100, max_keepalive_connections=20),
+            verify=True,
+        )
+        self.graphql: ListingGraphQLClient = ListingGraphQLClient(
+            dynamic,
+            config,
+            http_client=self._graphql_http_client,
+        )
 
     def _create_kiota_client(
         self,
@@ -86,7 +93,7 @@ class ListingManagementClient:
 
     async def aclose(self) -> None:
         await self._rest_http_client.aclose()
-        await self.graphql.aclose()
+        await self._graphql_http_client.aclose()
 
     async def close(self) -> None:
         await self.aclose()
