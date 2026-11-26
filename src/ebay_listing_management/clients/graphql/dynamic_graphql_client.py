@@ -52,6 +52,12 @@ class DynamicGraphQLClient:
         so the server handles escaping.
         """
         token = resolve_access_token(access_token, self._config.get_access_token())
+        url = self._config.get_graphql_base_url()
+        if not self._config.is_trusted_url(url):
+            raise ValueError(
+                "graphql_base_url is not trusted: it must use https, or http on a loopback host, "
+                f"and its host must be in allowed_hosts: {url}"
+            )
 
         headers = {
             "Content-Type": "application/json",
@@ -66,7 +72,7 @@ class DynamicGraphQLClient:
             verify=True,
         ) as client:
             response = await client.post(
-                self._config.get_graphql_base_url(),
+                url,
                 json={"query": query, "variables": variables or {}},
                 headers=headers,
             )

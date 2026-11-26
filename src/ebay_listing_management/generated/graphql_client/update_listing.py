@@ -78,7 +78,10 @@ class UpdateListingUpdateListingUpdateListingSuccessListingFeesPromotionalDiscou
 
 class UpdateListingUpdateListingUpdateListingSuccessWarnings(BaseModel):
     typename__: Literal[
-        "ListingValidationWarning", "ListingWarning", "StandardListingWarning"
+        "ListingValidationWarning",
+        "ListingWarning",
+        "StandardListingWarning",
+        "SubsidiaryListingWarning",
     ] = Field(alias="__typename")
     additional_information: Optional[
         list[
@@ -375,7 +378,9 @@ class UpdateListingUpdateListingUpdateListingValidationError(BaseModel):
 
 class UpdateListingUpdateListingUpdateListingValidationErrorViolations(BaseModel):
     typename__: Literal[
-        "ListingValidationRuleViolation", "StandardListingValidationRuleViolation"
+        "ListingValidationRuleViolation",
+        "StandardListingValidationRuleViolation",
+        "SubsidiaryListingViolation",
     ] = Field(alias="__typename")
     input_path: list[str] = Field(alias="inputPath")
     additional_information: Optional[
@@ -396,7 +401,10 @@ class UpdateListingUpdateListingUpdateListingValidationErrorViolationsAdditional
 
 class UpdateListingUpdateListingUpdateListingValidationErrorWarnings(BaseModel):
     typename__: Literal[
-        "ListingValidationWarning", "ListingWarning", "StandardListingWarning"
+        "ListingValidationWarning",
+        "ListingWarning",
+        "StandardListingWarning",
+        "SubsidiaryListingWarning",
     ] = Field(alias="__typename")
     additional_information: Optional[
         list[
@@ -454,7 +462,10 @@ class UpdateListingUpdateListingUpdateListingValidationSuccessListingFeesPromoti
 
 class UpdateListingUpdateListingUpdateListingValidationSuccessWarnings(BaseModel):
     typename__: Literal[
-        "ListingValidationWarning", "ListingWarning", "StandardListingWarning"
+        "ListingValidationWarning",
+        "ListingWarning",
+        "StandardListingWarning",
+        "SubsidiaryListingWarning",
     ] = Field(alias="__typename")
     additional_information: Optional[
         list[

@@ -57,11 +57,13 @@ class SellerListingSearchSellerListingSearchActiveListingsSellerListingSearchInv
 ):
     typename__: Literal[
         "ListingIdsExceedMaxError",
+        "MinPriceExceedsMaxPriceError",
         "PaginationPageSizeExceedError",
         "PaginationTotalFetchLimitExceedError",
         "PrimaryCategoryExceedMaxError",
         "PrimaryStoreCategoryExceedMaxError",
         "SellerListingSearchInputError",
+        "SellerListingSearchInvalidPageCursorError",
         "SkusExceedMaxCountError",
         "SkusExceedMaxLengthError",
         "StartDateAfterEndDateError",
@@ -114,11 +116,13 @@ class SellerListingSearchSellerListingSearchScheduledListingsSellerListingSearch
 ):
     typename__: Literal[
         "ListingIdsExceedMaxError",
+        "MinPriceExceedsMaxPriceError",
         "PaginationPageSizeExceedError",
         "PaginationTotalFetchLimitExceedError",
         "PrimaryCategoryExceedMaxError",
         "PrimaryStoreCategoryExceedMaxError",
         "SellerListingSearchInputError",
+        "SellerListingSearchInvalidPageCursorError",
         "SkusExceedMaxCountError",
         "SkusExceedMaxLengthError",
         "StartDateAfterEndDateError",
@@ -171,11 +175,13 @@ class SellerListingSearchSellerListingSearchEndedListingsSellerListingSearchInva
 ):
     typename__: Literal[
         "ListingIdsExceedMaxError",
+        "MinPriceExceedsMaxPriceError",
         "PaginationPageSizeExceedError",
         "PaginationTotalFetchLimitExceedError",
         "PrimaryCategoryExceedMaxError",
         "PrimaryStoreCategoryExceedMaxError",
         "SellerListingSearchInputError",
+        "SellerListingSearchInvalidPageCursorError",
         "SkusExceedMaxCountError",
         "SkusExceedMaxLengthError",
         "StartDateAfterEndDateError",

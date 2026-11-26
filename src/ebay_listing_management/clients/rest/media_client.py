@@ -29,7 +29,6 @@ from ...configuration.listing_management_configuration import (
 from ...configuration.request_options import RequestOptions
 from ...generated_kiota.media.media_api_client import MediaApiClient
 from ...generated_kiota.media.models.document_response import DocumentResponse
-from ...generated_kiota.media.models.image_response import ImageResponse
 from ._kiota_rest_support import (
     KiotaClientTransport,
     KiotaRequestInformation,
@@ -50,31 +49,13 @@ if TYPE_CHECKING:
         CreateImageFromUrlRequest,
     )
     from ...generated_kiota.media.models.create_video_request import CreateVideoRequest
+    from ...generated_kiota.media.models.image_response import ImageResponse
     from ...generated_kiota.media.models.video import Video
 
 class MediaClient(KiotaRestClient):
     def __init__(self, kiota: MediaApiClient, config: ListingManagementConfiguration) -> None:
         super().__init__(config)
         self._kiota = kiota
-
-    async def create_image_from_file(
-        self,
-        body: bytes,
-        *,
-        access_token: Optional[str] = None,
-        request_options: Optional[RequestOptions] = None,
-    ) -> Optional["ImageResponse"]:
-        config = self._request_configuration(request_options)
-        transport = cast(KiotaClientTransport, self._kiota)
-        request = cast(KiotaRequestInformation, self._kiota.image.create_image_from_file.to_post_request_information(config))
-        adapter = transport.request_adapter
-        multipart_body: MultipartBody[bytes] = MultipartBody()
-        multipart_body.add_or_replace_part("image", "application/octet-stream", body)
-        request.set_content_from_parsable(adapter, "multipart/form-data", multipart_body)
-        return await self._run(
-            access_token,
-            lambda: adapter.send_async(request, ImageResponse, None),
-        )
 
     async def create_image_from_url(
         self,
@@ -138,7 +119,7 @@ class MediaClient(KiotaRestClient):
         content_range: Optional[str] = None,
         access_token: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
-    ) -> Optional[bytes]:
+    ) -> None:
         extra_headers: dict[str, str] = {}
         if content_length is not None:
             extra_headers["Content-Length"] = content_length
@@ -146,13 +127,13 @@ class MediaClient(KiotaRestClient):
             extra_headers["Content-Range"] = content_range
         config = self._request_configuration(request_options, extra_headers=extra_headers)
         transport = cast(KiotaClientTransport, self._kiota)
-        request = cast(KiotaRequestInformation, self._kiota.video.by_video_id(video_id).upload.to_post_request_information(config))
+        request = cast(KiotaRequestInformation, self._kiota.video.by_video_id(video_id).upload.to_post_request_information(body, request_configuration=config))
         adapter = transport.request_adapter
-        request.set_stream_content(body)
-        return await self._run(
+        await self._run(
             access_token,
-            lambda: adapter.send_primitive_async(request, "bytes", None),
+            lambda: adapter.send_no_content_async(request, None),
         )
+        return None
 
     async def create_document(
         self,

@@ -440,7 +440,10 @@ class RelistListingRelistListingRelistListingSuccessListingFeesPromotionalDiscou
 
 class RelistListingRelistListingRelistListingSuccessWarnings(BaseModel):
     typename__: Literal[
-        "ListingValidationWarning", "ListingWarning", "StandardListingWarning"
+        "ListingValidationWarning",
+        "ListingWarning",
+        "StandardListingWarning",
+        "SubsidiaryListingWarning",
     ] = Field(alias="__typename")
     warning_code: str = Field(alias="warningCode")
     warning_message: str = Field(alias="warningMessage")
@@ -470,7 +473,9 @@ class RelistListingRelistListingRelistListingValidationError(BaseModel):
 
 class RelistListingRelistListingRelistListingValidationErrorViolations(BaseModel):
     typename__: Literal[
-        "ListingValidationRuleViolation", "StandardListingValidationRuleViolation"
+        "ListingValidationRuleViolation",
+        "StandardListingValidationRuleViolation",
+        "SubsidiaryListingViolation",
     ] = Field(alias="__typename")
     violation_code: str = Field(alias="violationCode")
     violation_description: str = Field(alias="violationDescription")
@@ -491,7 +496,10 @@ class RelistListingRelistListingRelistListingValidationErrorViolationsAdditional
 
 class RelistListingRelistListingRelistListingValidationErrorWarnings(BaseModel):
     typename__: Literal[
-        "ListingValidationWarning", "ListingWarning", "StandardListingWarning"
+        "ListingValidationWarning",
+        "ListingWarning",
+        "StandardListingWarning",
+        "SubsidiaryListingWarning",
     ] = Field(alias="__typename")
     warning_code: str = Field(alias="warningCode")
     warning_message: str = Field(alias="warningMessage")
@@ -841,7 +849,10 @@ class RelistListingRelistListingRelistListingValidationSuccessListingFeesPromoti
 
 class RelistListingRelistListingRelistListingValidationSuccessWarnings(BaseModel):
     typename__: Literal[
-        "ListingValidationWarning", "ListingWarning", "StandardListingWarning"
+        "ListingValidationWarning",
+        "ListingWarning",
+        "StandardListingWarning",
+        "SubsidiaryListingWarning",
     ] = Field(alias="__typename")
     warning_code: str = Field(alias="warningCode")
     warning_message: str = Field(alias="warningMessage")

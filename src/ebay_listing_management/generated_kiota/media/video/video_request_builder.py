@@ -31,6 +31,7 @@ if TYPE_CHECKING:
     from ..models.create_video_request import CreateVideoRequest
     from ..models.error import Error
     from .item.with_video_item_request_builder import WithVideo_ItemRequestBuilder
+    from .video_post_response import VideoPostResponse
 
 class VideoRequestBuilder(BaseRequestBuilder):
     """
@@ -59,12 +60,12 @@ class VideoRequestBuilder(BaseRequestBuilder):
         url_tpl_params["video_id"] = video_id
         return WithVideo_ItemRequestBuilder(self.request_adapter, url_tpl_params)
     
-    async def post(self,body: CreateVideoRequest, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> None:
+    async def post(self,body: CreateVideoRequest, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[VideoPostResponse]:
         """
         This method creates a video resource. When using this method, specify the <strong>title</strong>, <strong>size</strong>, and <strong>classification</strong> of the video resource to be created. <strong>Description</strong> is an optional field for this method.<br /><br /><span class="tablenote"><span style="color:#478415"><strong>Tip:</strong></span> See <a href="https://www.ebay.com/help/selling/listings/creating-managing-listings/add-video-to-listing?id=5272#section3" target="_blank">Adding a video to your listing</a> in the eBay Seller Center for details about video formatting requirements and restrictions, or visit the relevant eBay site help pages for the region in which the listings will be posted.</span><br /><br />When a video resource is successfully created, the method returns the HTTP Status Code <code>201 Created.</code>The method also returns the location response header containing the <strong>video ID</strong>, which you can use to retrieve the video.<br /><br /><span class="tablenote"><span style="color:#004680"><strong>Note:</strong></span> There is no ability to edit metadata on videos at this time. There is also no method to delete videos.</span><br>To upload a created video to a created video resource, use the <a href="/develop/api/sell/media_api#sell-media_api-video-uploadvideo" >uploadVideo</a> method.<br><br>
         param body: The request to create a video, which must contain the video's <strong>title</strong>, <strong>size</strong>, and <strong>classification</strong>. <strong>Description</strong> is an optional field when creating videos.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: None
+        Returns: Optional[VideoPostResponse]
         """
         if body is None:
             raise TypeError("body cannot be null.")
@@ -80,7 +81,9 @@ class VideoRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        return await self.request_adapter.send_no_response_content_async(request_info, error_mapping)
+        from .video_post_response import VideoPostResponse
+
+        return await self.request_adapter.send_async(request_info, VideoPostResponse, error_mapping)
     
     def to_post_request_information(self,body: CreateVideoRequest, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """

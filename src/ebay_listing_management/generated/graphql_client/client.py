@@ -1426,15 +1426,23 @@ class ListingGraphQLGeneratedClient(AsyncBaseClient):
         query = gql("""
             query SellerListings($input: SellerListingsInput!) {
               sellerListings(input: $input) {
-                listings {
-                  __typename
-                  ... on ListingSuccess {
-                    listingId
-                    listing {
-                      __typename
-                      ...ListingFields
+                __typename
+                ... on ListingsSuccess {
+                  listings {
+                    __typename
+                    ... on ListingSuccess {
+                      listingId
+                      listing {
+                        __typename
+                        ...ListingFields
+                      }
                     }
                   }
+                }
+                ... on ListingIdsMaxLimitError {
+                  errorCode
+                  errorMessage
+                  maxAllowed
                 }
               }
             }

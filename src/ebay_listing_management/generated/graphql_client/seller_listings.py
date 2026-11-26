@@ -25,32 +25,59 @@ from .fragments import (  # noqa: F401
 
 
 class SellerListings(BaseModel):
-    seller_listings: Optional["SellerListingsSellerListings"] = Field(
-        alias="sellerListings"
-    )
+    seller_listings: Optional[
+        Annotated[
+            Union[
+                "SellerListingsSellerListingsListingIdsMaxLimitError",
+                "SellerListingsSellerListingsListingsSuccess",
+            ],
+            Field(discriminator="typename__"),
+        ]
+    ] = Field(alias="sellerListings")
 
 
-class SellerListingsSellerListings(BaseModel):
+class SellerListingsSellerListingsListingIdsMaxLimitError(BaseModel):
+    typename__: Literal["ListingIdsMaxLimitError"] = Field(alias="__typename")
+    error_code: str = Field(alias="errorCode")
+    error_message: str = Field(alias="errorMessage")
+    max_allowed: int = Field(alias="maxAllowed")
+
+
+class SellerListingsSellerListingsListingsSuccess(BaseModel):
+    typename__: Literal["ListingsSuccess"] = Field(alias="__typename")
     listings: list[
         Annotated[
-            Union["SellerListingsSellerListingsListingsListingSuccess",],
+            Union[
+                "SellerListingsSellerListingsListingsSuccessListingsListingPartialSuccess",
+                "SellerListingsSellerListingsListingsSuccessListingsListingSuccess",
+            ],
             Field(discriminator="typename__"),
         ]
     ]
 
 
-class SellerListingsSellerListingsListingsListingSuccess(BaseModel):
+class SellerListingsSellerListingsListingsSuccessListingsListingPartialSuccess(
+    BaseModel
+):
+    typename__: Literal["ListingPartialSuccess"] = Field(alias="__typename")
+
+
+class SellerListingsSellerListingsListingsSuccessListingsListingSuccess(BaseModel):
     typename__: Literal["ListingSuccess"] = Field(alias="__typename")
     listing_id: str = Field(alias="listingId")
-    listing: Optional["SellerListingsSellerListingsListingsListingSuccessListing"]
+    listing: Optional[
+        "SellerListingsSellerListingsListingsSuccessListingsListingSuccessListing"
+    ]
 
 
-class SellerListingsSellerListingsListingsListingSuccessListing(ListingFields):
+class SellerListingsSellerListingsListingsSuccessListingsListingSuccessListing(
+    ListingFields
+):
     typename__: Literal["ListingV2", "SingleSkuListing", "VariationListing"] = Field(
         alias="__typename"
     )
 
 
 SellerListings.model_rebuild()
-SellerListingsSellerListings.model_rebuild()
-SellerListingsSellerListingsListingsListingSuccess.model_rebuild()
+SellerListingsSellerListingsListingsSuccess.model_rebuild()
+SellerListingsSellerListingsListingsSuccessListingsListingSuccess.model_rebuild()

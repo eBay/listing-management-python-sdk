@@ -76,8 +76,9 @@ class ListingGraphQLClient:
         self._dynamic = dynamic
         self._config = config
         self._owns_http_client = http_client is None
+        self._url = config.get_graphql_base_url()
         self._client = ListingGraphQLGeneratedClient(
-            url=config.get_graphql_base_url(),
+            url=self._url,
             http_client=http_client  # type: ignore[arg-type]
             or httpx.AsyncClient(
                 timeout=httpx.Timeout(10.0, connect=10.0, read=30.0, write=30.0),
@@ -93,6 +94,11 @@ class ListingGraphQLClient:
         request_options: Optional[RequestOptions],
     ) -> T:
         token = resolve_access_token(access_token, self._config.get_access_token())
+        if not self._config.is_trusted_url(self._url):
+            raise ValueError(
+                "graphql_base_url is not trusted: it must use https, or http on a loopback host, "
+                f"and its host must be in allowed_hosts: {self._url}"
+            )
         headers = httpx.Headers(self._config.get_default_request_options().get_headers())
         if request_options is not None:
             headers.update(request_options.get_headers())

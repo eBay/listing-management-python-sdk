@@ -378,7 +378,10 @@ class CreateSecondChanceListingCreateSecondChanceListingCreateSecondChanceListin
     BaseModel
 ):
     typename__: Literal[
-        "ListingValidationWarning", "ListingWarning", "StandardListingWarning"
+        "ListingValidationWarning",
+        "ListingWarning",
+        "StandardListingWarning",
+        "SubsidiaryListingWarning",
     ] = Field(alias="__typename")
     warning_code: str = Field(alias="warningCode")
     warning_message: str = Field(alias="warningMessage")
@@ -418,7 +421,9 @@ class CreateSecondChanceListingCreateSecondChanceListingCreateSecondChanceListin
     BaseModel
 ):
     typename__: Literal[
-        "ListingValidationRuleViolation", "StandardListingValidationRuleViolation"
+        "ListingValidationRuleViolation",
+        "StandardListingValidationRuleViolation",
+        "SubsidiaryListingViolation",
     ] = Field(alias="__typename")
     violation_code: str = Field(alias="violationCode")
     violation_description: str = Field(alias="violationDescription")
@@ -441,7 +446,10 @@ class CreateSecondChanceListingCreateSecondChanceListingCreateSecondChanceListin
     BaseModel
 ):
     typename__: Literal[
-        "ListingValidationWarning", "ListingWarning", "StandardListingWarning"
+        "ListingValidationWarning",
+        "ListingWarning",
+        "StandardListingWarning",
+        "SubsidiaryListingWarning",
     ] = Field(alias="__typename")
     warning_code: str = Field(alias="warningCode")
     warning_message: str = Field(alias="warningMessage")
@@ -771,7 +779,10 @@ class CreateSecondChanceListingCreateSecondChanceListingCreateSecondChanceListin
     BaseModel
 ):
     typename__: Literal[
-        "ListingValidationWarning", "ListingWarning", "StandardListingWarning"
+        "ListingValidationWarning",
+        "ListingWarning",
+        "StandardListingWarning",
+        "SubsidiaryListingWarning",
     ] = Field(alias="__typename")
     warning_code: str = Field(alias="warningCode")
     warning_message: str = Field(alias="warningMessage")

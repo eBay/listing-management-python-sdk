@@ -20,11 +20,17 @@ class BidStatus(str, Enum):
     WINNING = "WINNING"
 
 
+class BulkDataTransferThresholdsMetricType(str, Enum):
+    USER = "USER"
+
+
 class BusinessPolicyMarketplace(str, Enum):
     EBAY_AT = "EBAY_AT"
     EBAY_AU = "EBAY_AU"
     EBAY_BE = "EBAY_BE"
+    EBAY_BEFR = "EBAY_BEFR"
     EBAY_CA = "EBAY_CA"
+    EBAY_CAFR = "EBAY_CAFR"
     EBAY_CH = "EBAY_CH"
     EBAY_DE = "EBAY_DE"
     EBAY_ES = "EBAY_ES"
@@ -39,6 +45,7 @@ class BusinessPolicyMarketplace(str, Enum):
     EBAY_PL = "EBAY_PL"
     EBAY_SG = "EBAY_SG"
     EBAY_US = "EBAY_US"
+    EBAY_US_MOTORS = "EBAY_US_MOTORS"
 
 
 class CharityStatus(str, Enum):
@@ -585,7 +592,10 @@ class ListingMarketplace(str, Enum):
     EBAY_AT = "EBAY_AT"
     EBAY_AU = "EBAY_AU"
     EBAY_BE = "EBAY_BE"
+    EBAY_BEFR = "EBAY_BEFR"
+    EBAY_BENL = "EBAY_BENL"
     EBAY_CA = "EBAY_CA"
+    EBAY_CAFR = "EBAY_CAFR"
     EBAY_CH = "EBAY_CH"
     EBAY_DE = "EBAY_DE"
     EBAY_ES = "EBAY_ES"
@@ -594,6 +604,7 @@ class ListingMarketplace(str, Enum):
     EBAY_HK = "EBAY_HK"
     EBAY_IE = "EBAY_IE"
     EBAY_IT = "EBAY_IT"
+    EBAY_MOTORS_US = "EBAY_MOTORS_US"
     EBAY_MY = "EBAY_MY"
     EBAY_NL = "EBAY_NL"
     EBAY_PH = "EBAY_PH"
@@ -715,7 +726,10 @@ class LogisticsOptionType(str, Enum):
 class Marketplace(str, Enum):
     EBAY_AT = "EBAY_AT"
     EBAY_AU = "EBAY_AU"
+    EBAY_BEFR = "EBAY_BEFR"
+    EBAY_BENL = "EBAY_BENL"
     EBAY_CA = "EBAY_CA"
+    EBAY_CAFR = "EBAY_CAFR"
     EBAY_CH = "EBAY_CH"
     EBAY_DE = "EBAY_DE"
     EBAY_ES = "EBAY_ES"
@@ -730,6 +744,7 @@ class Marketplace(str, Enum):
     EBAY_PL = "EBAY_PL"
     EBAY_SG = "EBAY_SG"
     EBAY_US = "EBAY_US"
+    EBAY_US_MOTORS = "EBAY_US_MOTORS"
 
 
 class MeasurementSystem(str, Enum):
@@ -830,6 +845,10 @@ class PaymentState(str, Enum):
     NOT_STARTED = "NOT_STARTED"
 
 
+class PolicyFramework(str, Enum):
+    BULK_DATA_TRANSFER_POLICY = "BULK_DATA_TRANSFER_POLICY"
+
+
 class PostPurchaseActorRole(str, Enum):
     BUYER = "BUYER"
     EBAY = "EBAY"
@@ -851,6 +870,13 @@ class PurchaseQuoteDateType(str, Enum):
 class PurchaseQuoteSortField(str, Enum):
     CREATED_AT = "CREATED_AT"
     UPDATED_AT = "UPDATED_AT"
+
+
+class RateLimitTargetFilterStatus(str, Enum):
+    EXACT = "EXACT"
+    NO_MATCH = "NO_MATCH"
+    PARTIAL = "PARTIAL"
+    UNFILTERED = "UNFILTERED"
 
 
 class RefundType(str, Enum):
@@ -1021,6 +1047,12 @@ class TagUpdateAction(str, Enum):
     DELETE = "DELETE"
 
 
+class ThresholdStatus(str, Enum):
+    NORMAL = "NORMAL"
+    REACHED = "REACHED"
+    WARNING = "WARNING"
+
+
 class UserBenefitMembershipType(str, Enum):
     EBAY_PLUS = "EBAY_PLUS"
 
@@ -1029,6 +1061,7 @@ class UserRegistrationMarketplace(str, Enum):
     EBAY_AT = "EBAY_AT"
     EBAY_AU = "EBAY_AU"
     EBAY_BE = "EBAY_BE"
+    EBAY_BENL = "EBAY_BENL"
     EBAY_CA = "EBAY_CA"
     EBAY_CH = "EBAY_CH"
     EBAY_DE = "EBAY_DE"
