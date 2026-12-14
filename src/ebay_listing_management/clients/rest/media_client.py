@@ -31,6 +31,7 @@ from ...generated_kiota.media.media_api_client import MediaApiClient
 from ...generated_kiota.media.models.document_response import DocumentResponse
 from ._kiota_rest_support import (
     KiotaClientTransport,
+    KiotaMultipartPoster,
     KiotaRequestInformation,
     KiotaRestClient,
 )
@@ -56,6 +57,22 @@ class MediaClient(KiotaRestClient):
     def __init__(self, kiota: MediaApiClient, config: ListingManagementConfiguration) -> None:
         super().__init__(config)
         self._kiota = kiota
+
+    async def create_image_from_file(
+        self,
+        body: bytes,
+        *,
+        access_token: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Optional["ImageResponse"]:
+        config = self._request_configuration(request_options)
+        multipart_body: MultipartBody[bytes] = MultipartBody()
+        multipart_body.add_or_replace_part("image", "application/octet-stream", body)
+        upload = cast(KiotaMultipartPoster[Optional["ImageResponse"]], self._kiota.image.create_image_from_file)
+        return await self._run(
+            access_token,
+            lambda: upload.post(multipart_body, request_configuration=config),
+        )
 
     async def create_image_from_url(
         self,
@@ -131,7 +148,7 @@ class MediaClient(KiotaRestClient):
         adapter = transport.request_adapter
         await self._run(
             access_token,
-            lambda: adapter.send_no_content_async(request, None),
+            lambda: adapter.send_no_response_content_async(request, None),
         )
         return None
 
@@ -237,7 +254,7 @@ class MediaClient(KiotaRestClient):
         request.set_content_from_parsable(adapter, "multipart/form-data", multipart_body)
         await self._run(
             access_token,
-            lambda: adapter.send_no_content_async(request, None),
+            lambda: adapter.send_no_response_content_async(request, None),
         )
         return None
 
