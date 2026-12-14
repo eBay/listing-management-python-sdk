@@ -1,5 +1,19 @@
 # ChangeLog
 
+## 0.3.0 (12/14/2026)
+
+### Added
+
+- `MediaClient.create_image_from_file(body)` uploads an image file as `multipart/form-data` in the `image` part.
+
+### Fixed
+
+- `MediaClient.upload_video` and `MediaClient.upload_post_order_document` raised `AttributeError` before sending the request. They now call Kiota's `send_no_response_content_async`.
+
+### Changed
+
+- Refreshed the GraphQL schema from the latest definitions. Generated GraphQL types change only in documentation.
+
 ## 0.2.0 (11/26/2026)
 
 ### Breaking changes

@@ -355,7 +355,7 @@ class CreateItemCommitmentCancellationInput(BaseModel):
     item_commitment_id: str = Field(alias="itemCommitmentId")
     "The unique identifier of the item commitment to be cancelled."
     relist_item: bool = Field(alias="relistItem", default=False)
-    "This boolean field is used to indicate whether or not the line item(s) in the cancellation request should be relisted. \n\n**Note**: The value of this field must be `false` if the **contractCancellationReason** is `OUT_OF_STOCK`.\n\n**Default**: `false`"
+    "This boolean field is used to indicate whether or not the line item(s) in the cancellation request should be relisted.\n\n**Note**: The value of this field must be `false` if the **contractCancellationReason** is `OUT_OF_STOCK`.\n\n**Default**: `false`"
 
 
 class CreateListingAuctionPriceInput(BaseModel):
@@ -2718,7 +2718,7 @@ class RelistListingProductSafetyInput(BaseModel):
     )
     "This free-form text field is used to add or modify additional product safety information that goes beyond what is expressed through the pictogram(s) and/or safety statements.\n\n**Note**: This field cannot be used without the **pictogramCodes** and/or **statementCodes** arrays.\n\n**Note**: If this field is included, the text in this field will overwrite the current additional info text if it exists for the listing.\n\n**Maximum length**: 120 characters"
     pictogram_codes: Optional[list[str]] = Field(alias="pictogramCodes", default=None)
-    "This array is used to add or modify one to four product safety pictogram codes, and if successful, the pictogram(s) associated with these codes will be displayed on the View Item page. The [getProductSafetyLabels](https://developer.ebay.com/api-docs/sell/metadata/resources/marketplace/methods/getProductSafetyLabels) method can be used to get these codes, and this method will also return the URLs to the pictograms so that these pictograms can be previewed before adding them to a listing.\n\n**Note**: All pictogram codes that the seller wishes to associate with the listing should be included in this array, and not just the new ones that are being added.\n\n**Max number of pictogram codes allowed**: 4 pictograms  "
+    "This array is used to add or modify one to four product safety pictogram codes, and if successful, the pictogram(s) associated with these codes will be displayed on the View Item page. The [getProductSafetyLabels](https://developer.ebay.com/api-docs/sell/metadata/resources/marketplace/methods/getProductSafetyLabels) method can be used to get these codes, and this method will also return the URLs to the pictograms so that these pictograms can be previewed before adding them to a listing.\n\n**Note**: All pictogram codes that the seller wishes to associate with the listing should be included in this array, and not just the new ones that are being added.\n\n**Max number of pictogram codes allowed**: 4 pictograms"
     statement_codes: Optional[list[str]] = Field(alias="statementCodes", default=None)
     "This array is used to add or modify one to eight product safety statement codes, and if successful, the safety statements associated with these codes will be displayed on the View Item page. The [getProductSafetyLabels](https://developer.ebay.com/api-docs/sell/metadata/resources/marketplace/methods/getProductSafetyLabels) method can be used to get these codes and the safety statements associated with them.\n\n**Note**: All statement codes that the seller wishes to associate with the listing should be included in this array, and not just the new ones that are being added.\n\n**Max number of statement codes allowed**: 8 statements"
 
@@ -3247,7 +3247,7 @@ class ReturnRuleConditionInput(BaseModel):
     refund_range_condition: Optional["ReturnRefundRangeConditionInput"] = Field(
         alias="refundRangeCondition", default=None
     )
-    "The return refund amount range applicable to the rule condition is applied in this object. "
+    "The return refund amount range applicable to the rule condition is applied in this object."
     return_reason_condition: Optional["ReturnReasonConditionInput"] = Field(
         alias="returnReasonCondition", default=None
     )
@@ -3455,7 +3455,7 @@ class SellerListingInput(BaseModel):
     items_filter: Optional[list["SellerListingItemsSelectionInput"]] = Field(
         alias="itemsFilter", default=None
     )
-    "This optional field allows a user to specify a specific item within a multiple-SKU listing to retrieve. \n- If omitted, all items in the listing are returned. \n- If the provided SKU value does not match any items in the listing, an empty items list is returned."
+    "This optional field allows a user to specify a specific item within a multiple-SKU listing to retrieve.\n- If omitted, all items in the listing are returned.\n- If the provided SKU value does not match any items in the listing, an empty items list is returned."
     listing_id: str = Field(alias="listingId")
     "The unique identifier of the listing."
 
@@ -3464,7 +3464,7 @@ class SellerListingItemsSelectionInput(BaseModel):
     """This input type allows a user to specify a specific item within a multiple-SKU listing to retrieve. This type is only applicable for multiple-SKU listings."""
 
     sku: Optional[str] = None
-    "This field is used to specify which item in the multiple-SKU listing to retrieve by including the item's SKU value. \n    \n**Note**: This field applies only to multiple-SKU listings."
+    "This field is used to specify which item in the multiple-SKU listing to retrieve by including the item's SKU value.\n\n**Note**: This field applies only to multiple-SKU listings."
 
 
 class SellerListingPriceRangeInput(BaseModel):
