@@ -121,7 +121,7 @@ class ListingGraphQLClient:
     ) -> BulkUpdateInventory:
         return await self._run(
             lambda headers: self._client.bulk_update_inventory(
-                input,
+                input=input,
                 headers=headers,
             ),
             access_token=access_token,
@@ -136,7 +136,7 @@ class ListingGraphQLClient:
     ) -> CreateListing:
         return await self._run(
             lambda headers: self._client.create_listing(
-                input,
+                input=input,
                 headers=headers,
             ),
             access_token=access_token,
@@ -151,7 +151,7 @@ class ListingGraphQLClient:
     ) -> CreateSecondChanceListing:
         return await self._run(
             lambda headers: self._client.create_second_chance_listing(
-                input,
+                input=input,
                 headers=headers,
             ),
             access_token=access_token,
@@ -166,7 +166,7 @@ class ListingGraphQLClient:
     ) -> EndListing:
         return await self._run(
             lambda headers: self._client.end_listing(
-                input,
+                input=input,
                 headers=headers,
             ),
             access_token=access_token,
@@ -181,7 +181,7 @@ class ListingGraphQLClient:
     ) -> ListingPreviewsCreationTaskById:
         return await self._run(
             lambda headers: self._client.listing_previews_creation_task_by_id(
-                input,
+                input=input,
                 headers=headers,
             ),
             access_token=access_token,
@@ -196,7 +196,7 @@ class ListingGraphQLClient:
     ) -> RelistListing:
         return await self._run(
             lambda headers: self._client.relist_listing(
-                input,
+                input=input,
                 headers=headers,
             ),
             access_token=access_token,
@@ -211,7 +211,7 @@ class ListingGraphQLClient:
     ) -> SellerListings:
         return await self._run(
             lambda headers: self._client.seller_listings(
-                input,
+                input=input,
                 headers=headers,
             ),
             access_token=access_token,
@@ -228,9 +228,9 @@ class ListingGraphQLClient:
     ) -> SellerListingSearch:
         return await self._run(
             lambda headers: self._client.seller_listing_search(
-                active_listings_search_input,
-                ended_listings_search_input,
-                scheduled_listings_search_input,
+                active_listings_search_input=active_listings_search_input,
+                ended_listings_search_input=ended_listings_search_input,
+                scheduled_listings_search_input=scheduled_listings_search_input,
                 headers=headers,
             ),
             access_token=access_token,
@@ -245,7 +245,7 @@ class ListingGraphQLClient:
     ) -> StartListingPreviewsCreation:
         return await self._run(
             lambda headers: self._client.start_listing_previews_creation(
-                input,
+                input=input,
                 headers=headers,
             ),
             access_token=access_token,
@@ -260,7 +260,7 @@ class ListingGraphQLClient:
     ) -> UpdateListing:
         return await self._run(
             lambda headers: self._client.update_listing(
-                input,
+                input=input,
                 headers=headers,
             ),
             access_token=access_token,
@@ -275,7 +275,7 @@ class ListingGraphQLClient:
     ) -> UserSavedSearches:
         return await self._run(
             lambda headers: self._client.user_saved_searches(
-                input,
+                input=input,
                 headers=headers,
             ),
             access_token=access_token,
@@ -290,7 +290,7 @@ class ListingGraphQLClient:
     ) -> VideosByIds:
         return await self._run(
             lambda headers: self._client.videos_by_ids(
-                input,
+                input=input,
                 headers=headers,
             ),
             access_token=access_token,
