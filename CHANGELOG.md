@@ -1,5 +1,11 @@
 # ChangeLog
 
+## 0.3.1 (12/15/2026)
+
+### Changed
+
+- GraphQL client methods pass variables to the generated ariadne-codegen client by keyword, in that client's parameter order. Method signatures are unchanged.
+
 ## 0.3.0 (12/14/2026)
 
 ### Added
