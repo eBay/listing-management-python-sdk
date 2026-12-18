@@ -48,7 +48,7 @@ class TasksRequestBuilder(BaseRequestBuilder):
     def by_task_id(self,task_id: str) -> WithTask_ItemRequestBuilder:
         """
         Gets an item from the ebay_listing_management.generated_kiota.stores.store.tasks.item collection
-        param task_id: The unique identifier of an eBay Store async task. A taskId value is returned in the response of a successful other calls. (e.g.addStoreCategory, moveStoreCategory, deleteStoreCategory).
+        param task_id: The unique identifier of an eBay Store async task. A <b>taskId</b> value is returned in the response of a successful asynch request such as <b>addStoreCategory</b>, <b>moveStoreCategory</b>, or <b>deleteStoreCategory</b>.
         Returns: WithTask_ItemRequestBuilder
         """
         if task_id is None:
@@ -61,7 +61,7 @@ class TasksRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[GetStoreTasksResponseType]:
         """
-        This method retrieves the status of all async store tasks for a store. Every task is set as FAILED or COMPLETED once it's execution time reaches 24 hours.
+        This method retrieves the status of all recent async store operation tasks for an eBay store. Every task goes to either the <code>FAILED</code> or <code>COMPLETED</code> state within 24 hours after the task is submitted.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[GetStoreTasksResponseType]
         """
@@ -82,7 +82,7 @@ class TasksRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        This method retrieves the status of all async store tasks for a store. Every task is set as FAILED or COMPLETED once it's execution time reaches 24 hours.
+        This method retrieves the status of all recent async store operation tasks for an eBay store. Every task goes to either the <code>FAILED</code> or <code>COMPLETED</code> state within 24 hours after the task is submitted.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """

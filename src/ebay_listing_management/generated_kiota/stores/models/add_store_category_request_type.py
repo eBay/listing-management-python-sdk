@@ -21,7 +21,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 @dataclass
 class AddStoreCategoryRequestType(AdditionalDataHolder, Parsable):
     """
-    This call allows you to add the category of an eBay Store.Sellers must have an eBay Store subscription in order to use this call.
+    The base request type of the <b>addStoreCategory</b> method.  It is used to provide the name and location for the new category.
     """
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
@@ -30,7 +30,7 @@ class AddStoreCategoryRequestType(AdditionalDataHolder, Parsable):
     category_name: Optional[str] = None
     # This field is used to specify the parent category to which the new category belongs. To specify the new category as a top-level category, set the value of this field to -999, or just omit this field, as the default value is -999.<br><br>The <a href="/develop/api/sell/stores_api#sell-stores_api-store-getstorecategories">getStoreCategories</a> method can be used to retrieve store category IDs.<br><br><b>Default: ROOT</b> category ID<b>(-999)</b> if it's null.
     destination_parent_category_id: Optional[str] = None
-    # When adding store category, if the destination category destinationParentCategoryId is a leaf category and it has active items, you must specify listingDestinationCategoryId. The system will move the items from destinationParentCategoryId to listingDestinationCategoryId. The listingDestinationCategoryId should be a leaf category which has no child categories. Default value: Newly added category ID if it's null.
+    # If the store category specified as the <b>destinationParentCategoryId</b> is a leaf category with active listings, those listings are moved to the store category identified through this <b>listingDestinationCategoryId</b> value. If this field is omitted, the new store category being added under the parent category inherits those listings.<br>The <a href="/develop/api/sell/stores_api#sell-stores_api-store-getstorecategories">getStoreCategories</a> method can be used to retrieve store category IDs.<br><br><b>Default:</b> Newly added category ID if it's null.
     listing_destination_category_id: Optional[str] = None
     
     @staticmethod

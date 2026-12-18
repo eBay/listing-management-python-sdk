@@ -24,22 +24,22 @@ if TYPE_CHECKING:
 @dataclass
 class GetStoreResponseType(AdditionalDataHolder, Parsable):
     """
-    The base response type of the getStore call. This response consists of the data describinga seller's eBay store, and includes the eBay Store name, the description of the store, the URL to the eBay Store.
+    The base response type of the <b>getStore</b> method. It is used to describe a seller's eBay store, and includes the eBay Store name, the description of the store, and the URL to the eBay Store.
     """
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
 
     # The seller-provided description of the eBay Store.<br><br> <b>Max length: </b>300
     description: Optional[str] = None
-    # Indicates the time the store was last opened or reopened.
+    # This timestamp indicates the last time that the store was last opened or reopened.
     last_opened_time: Optional[str] = None
     # This container provides information about a Store logo.
     logo: Optional[StoreLogoType] = None
     # The name of the eBay Store. The name is shown at the top of the Store page.<br><br> <b>Max length: </b>35
     name: Optional[str] = None
-    # The complete URL of the user's Store. This field is only ever returned, and does not need to be explicitly set.
+    # The complete URL of the user's Store.
     url: Optional[str] = None
-    # The URL path of the Store (58 characters maximum). Only if you are using Chinese characters in theName property do you need to use this field, such as if you are opening a Store on the Taiwan site.The reason for this is that the URL path is normally derived from the Store name, but it cannot be derivedfrom the name of the Store if it contains Chinese characters because URLs cannot contain Chinese characters.
+    # The relative URL path of the Store..
     url_path: Optional[str] = None
     
     @staticmethod

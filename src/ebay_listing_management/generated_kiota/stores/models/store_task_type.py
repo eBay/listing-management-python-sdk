@@ -25,16 +25,16 @@ if TYPE_CHECKING:
 @dataclass
 class StoreTaskType(AdditionalDataHolder, Parsable):
     """
-    This type is used to provide details about the status of the Store Task.
+    This type is used to provide details about the status of the store Task.
     """
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
 
-    # The unique identifier of an eBay Store async task.
+    # The unique identifier of an eBay store task.
     id: Optional[str] = None
-    # The value indicates the status description of the async task, especially in case of failures (reason of failure).It follows the Asynchronous Request Pattern in eBay REST Documentation. More detail please see : https://pages.github.corp.ebay.com/vat/ebay-rest-standards/docs/UniformInterface/ResourceManipulation/AsyncRequestPattern
+    # This field provides a textual description on the status of the store task, and could help the user troubleshoot any issue that may have occurred when eBay was processing the store task.
     message: Optional[str] = None
-    # The enumeration value indicates the status of processing for the eBay Store Async Task.It follows the Asynchronous Request Pattern in eBay REST Documentation. More detail please see : 
+    # The enumeration value here indicates the processing status of the task. See the <b>StoreTaskStatusEnum</b> type for more information on applicable status values.
     status: Optional[StoreTaskStatusEnum] = None
     # The enumeration value indicates the task type.
     type: Optional[StoreTaskTypeEnum] = None
