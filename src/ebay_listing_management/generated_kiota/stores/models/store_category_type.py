@@ -26,7 +26,7 @@ class StoreCategoryType(AdditionalDataHolder, Parsable):
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
 
-    # Unique identifier of an eBay Store's custom category. eBay auto-generates this identifier when a sellerestablishes a custom store category. This category ID should not be confused with an eBay category ID.
+    # The unique identifier of an eBay Store's custom category. eBay auto-generates this identifier when a seller establishes a custom store category. This category ID should not be confused with an eBay category ID.
     category_id: Optional[str] = None
     # The seller-specified name of the custom category.
     category_name: Optional[str] = None

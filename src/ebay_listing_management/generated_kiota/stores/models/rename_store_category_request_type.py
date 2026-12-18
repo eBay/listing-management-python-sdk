@@ -21,7 +21,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 @dataclass
 class RenameStoreCategoryRequestType(AdditionalDataHolder, Parsable):
     """
-    The base request type of the <b>renameStoreCategory</b> method. It is used to rename a customized eBay Store category.
+    The base request type of the <b>renameStoreCategory</b> method. It is used to rename a custom eBay Store category.
     """
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
