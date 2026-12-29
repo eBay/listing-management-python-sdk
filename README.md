@@ -9,10 +9,10 @@ Python client for creating and managing eBay listings through Feed, Inventory, M
 
 ## Installation
 
-From a checkout of this repository:
+Install from [PyPI](https://pypi.org/project/ebay-listing-management-python-sdk/):
 
 ```bash
-python -m pip install .
+pip install ebay-listing-management-python-sdk
 ```
 
 ## Usage
