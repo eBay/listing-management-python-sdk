@@ -33,7 +33,7 @@ class Availability(AdditionalDataHolder, Parsable):
 
     # <b>Deprecated.</b> Do not use as STORE location types are no longer supported.
     pickup_at_location_availability: Optional[list[PickupAtLocationAvailability]] = None
-    # This container specifies the quantity of the inventory item that are available for purchase across one or more eBay marketplaces.
+    # This container specifies the quantity of the inventory item that is available for purchase across one or more eBay marketplaces.
     ship_to_location_availability: Optional[ShipToLocationAvailability] = None
     
     @staticmethod

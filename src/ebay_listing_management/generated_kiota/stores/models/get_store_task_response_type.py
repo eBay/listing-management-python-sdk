@@ -24,12 +24,12 @@ if TYPE_CHECKING:
 @dataclass
 class GetStoreTaskResponseType(AdditionalDataHolder, Parsable):
     """
-    The base response of a getStoreTask call.
+    The base response type of the <b>getStoreTask</b> method.
     """
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
 
-    # An object describe the task information.
+    # This container provides detailed information about the status of the store task.
     task: Optional[StoreTaskType] = None
     
     @staticmethod

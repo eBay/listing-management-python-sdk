@@ -48,7 +48,7 @@ class ResponsiblePerson(AdditionalDataHolder, Parsable):
     phone: Optional[str] = None
     # The postal code of the Responsible Person's street address.<br><br><b>Maximum length</b>: 9 characters
     postal_code: Optional[str] = None
-    # The state of province of the Responsible Person's street address.<br><br><b>Maximum length</b>: 64 characters
+    # The state or province of the Responsible Person's street address.<br><br><b>Maximum length</b>: 64 characters
     state_or_province: Optional[str] = None
     # The type(s) associated with the Responsible Person or entity.<br><br><span class="tablenote"><b>Note:</b> Currently, the only supported value is <code>EUResponsiblePerson</code>.</span> 
     types: Optional[list[ResponsiblePersonTypeEnum]] = None

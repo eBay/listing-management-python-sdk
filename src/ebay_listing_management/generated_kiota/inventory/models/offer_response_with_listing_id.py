@@ -35,7 +35,7 @@ class OfferResponseWithListingId(AdditionalDataHolder, Parsable):
     listing_id: Optional[str] = None
     # The unique identifier of the offer that the seller published (or attempted to publish).
     offer_id: Optional[str] = None
-    # The HTTP status code returned in this field indicates the success or failure of publishing the offer specified in the <strong>offerId</strong> field. See the <strong>HTTP status codes</strong> table to see which each status code indicates.
+    # The HTTP status code returned in this field indicates the success or failure of publishing the offer specified in the <strong>offerId</strong> field. See the <strong>HTTP status codes</strong> table to see what each status code indicates.
     status_code: Optional[int] = None
     # This container will be returned if there were one or more warnings associated with publishing the offer.
     warnings: Optional[list[ErrorDetailV3]] = None

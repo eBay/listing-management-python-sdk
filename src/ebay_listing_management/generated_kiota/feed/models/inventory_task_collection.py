@@ -39,7 +39,7 @@ class InventoryTaskCollection(AdditionalDataHolder, Parsable):
     offset: Optional[int] = None
     # The path to the call URI for the previous page of results. This is returned if there is a previous page of results from the result set.
     prev: Optional[str] = None
-    # An array of the inventory tasks on this page. The tasks are sorted by creation date.<br /><br /><span class="tablenote"><strong>Note:</strong> An empty array is returned if the filter criteria excludes all tasks.</span>
+    # An array of the inventory tasks on this page. The tasks are sorted by creation date.<br /><br /><span class="tablenote"><strong>Note:</strong> An empty array is returned if the filter criteria exclude all tasks.</span>
     tasks: Optional[list[InventoryTask]] = None
     # The total number of inventory tasks that match the input criteria.
     total: Optional[int] = None

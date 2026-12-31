@@ -37,7 +37,7 @@ class PackageWeightAndSize(AdditionalDataHolder, Parsable):
     package_type: Optional[PackageTypeEnum] = None
     # A value of <code>true</code> indicates that the package is irregular and cannot go through the stamping machine at the shipping service office. This field applies to calculated shipping only. Irregular packages require special or fragile handling.
     shipping_irregular: Optional[bool] = None
-    # This container is used to specify the weight of the shipping package that will be used to ship the inventory item. The weight of a shipping package are needed when calculated shipping is used, or if flat-rate shipping rates are used, but with a weight surcharge.<br><br>This field will be returned if package weight is set for the inventory item.
+    # This container is used to specify the weight of the shipping package that will be used to ship the inventory item. The weight of a shipping package is needed when calculated shipping is used, or if flat-rate shipping rates are used, but with a weight surcharge.<br><br>This field will be returned if package weight is set for the inventory item.
     weight: Optional[Weight] = None
     
     @staticmethod
