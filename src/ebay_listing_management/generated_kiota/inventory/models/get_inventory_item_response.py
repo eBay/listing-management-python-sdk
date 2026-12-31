@@ -36,7 +36,7 @@ class GetInventoryItemResponse(AdditionalDataHolder, Parsable):
     inventory_item: Optional[InventoryItemWithSkuLocaleGroupKeys] = None
     # The seller-defined Stock-Keeping Unit (SKU) of the inventory item. The seller should have a unique SKU value for every product that they sell.
     sku: Optional[str] = None
-    # The HTTP status code returned in this field indicates the success or failure of retrieving the inventory item record for the inventory item specified in the <strong>sku</strong> field. See the <strong>HTTP status codes</strong> table to see which each status code indicates.
+    # The HTTP status code returned in this field indicates the success or failure of retrieving the inventory item record for the inventory item specified in the <strong>sku</strong> field. See the <strong>HTTP status codes</strong> table to see what each status code indicates.
     status_code: Optional[int] = None
     # This container will be returned if there were one or more warnings associated with retrieving the inventory item record.
     warnings: Optional[list[ErrorDetailV3]] = None

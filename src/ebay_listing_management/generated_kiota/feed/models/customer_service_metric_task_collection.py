@@ -41,7 +41,7 @@ class CustomerServiceMetricTaskCollection(AdditionalDataHolder, Parsable):
     next: Optional[str] = None
     # The URI for the previous page of results. This parameter is returned if a previous page of results from the result set exists.
     prev: Optional[str] = None
-    # An array of the customer service tasks on this page. The tasks are sorted by creation date. An empty array is returned if the filter criteria excludes all tasks.
+    # An array of the customer service tasks on this page. The tasks are sorted by creation date. An empty array is returned if the filter criteria exclude all tasks.
     tasks: Optional[list[ServiceMetricsTask]] = None
     
     @staticmethod

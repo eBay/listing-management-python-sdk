@@ -29,7 +29,7 @@ class BulkEbayOfferDetailsWithKeys(AdditionalDataHolder, Parsable):
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
 
-    # The details of each offer that is being created is passed in under this container. Up to 25 offers can be created with one <strong>bulkCreateOffer</strong> call.
+    # The details of each offer that is being created are passed in under this container. Up to 25 offers can be created with one <strong>bulkCreateOffer</strong> call.
     requests: Optional[list[EbayOfferDetailsWithKeys]] = None
     
     @staticmethod

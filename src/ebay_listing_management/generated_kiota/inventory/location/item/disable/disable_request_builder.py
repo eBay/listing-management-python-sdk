@@ -46,7 +46,7 @@ class DisableRequestBuilder(BaseRequestBuilder):
     
     async def post(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[DisablePostResponse]:
         """
-        This call disables the inventory location that is specified in the <strong>merchantLocationKey</strong> path parameter. Sellers can not load/modify inventory to disabled locations. Note that disabling a location will not affect any active eBay listings associated with the disabled location, but the seller will not be able modify the offers associated with a disabled location.</p><p>A successful call will return an HTTP status value of <code>200 OK</code>.
+        This call disables the inventory location that is specified in the <strong>merchantLocationKey</strong> path parameter. Sellers can not load/modify inventory to disabled locations. Note that disabling a location will not affect any active eBay listings associated with the disabled location, but the seller will not be able to modify the offers associated with a disabled location.</p><p>A successful call will return an HTTP status value of <code>200 OK</code>.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[DisablePostResponse]
         """
@@ -68,7 +68,7 @@ class DisableRequestBuilder(BaseRequestBuilder):
     
     def to_post_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        This call disables the inventory location that is specified in the <strong>merchantLocationKey</strong> path parameter. Sellers can not load/modify inventory to disabled locations. Note that disabling a location will not affect any active eBay listings associated with the disabled location, but the seller will not be able modify the offers associated with a disabled location.</p><p>A successful call will return an HTTP status value of <code>200 OK</code>.
+        This call disables the inventory location that is specified in the <strong>merchantLocationKey</strong> path parameter. Sellers can not load/modify inventory to disabled locations. Note that disabling a location will not affect any active eBay listings associated with the disabled location, but the seller will not be able to modify the offers associated with a disabled location.</p><p>A successful call will return an HTTP status value of <code>200 OK</code>.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """

@@ -39,7 +39,7 @@ class UserScheduleCollection(AdditionalDataHolder, Parsable):
     offset: Optional[int] = None
     # The path to the call URI for the previous page of results. This is returned if there is a previous page of results from the result set.
     prev: Optional[str] = None
-    # An array of the schedules on this page. An empty array is returned if the filter criteria excludes all tasks.
+    # An array of the schedules on this page. An empty array is returned if the filter criteria exclude all tasks.
     schedules: Optional[list[UserScheduleResponse]] = None
     # The total number of schedules that match the input criteria.
     total: Optional[int] = None

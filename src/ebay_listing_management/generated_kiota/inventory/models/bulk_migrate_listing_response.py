@@ -29,7 +29,7 @@ class BulkMigrateListingResponse(AdditionalDataHolder, Parsable):
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
 
-    # This is the base container of the response payload of the <strong>bulkMigrateListings</strong> call. The results of each attempted listing migration is captured under this container.
+    # This is the base container of the response payload of the <strong>bulkMigrateListings</strong> call. The results of each attempted listing migration are captured under this container.
     responses: Optional[list[MigrateListingResponse]] = None
     
     @staticmethod

@@ -24,7 +24,7 @@ if TYPE_CHECKING:
 @dataclass
 class PublishByInventoryItemGroupRequest(AdditionalDataHolder, Parsable):
     """
-    This type is used by the request payload of the <strong>publishByInventoryItemGroup</strong> call. The identifier of the inventory item group to publish and the eBay marketplace where the listing will be published is needed in the request payload.
+    This type is used by the request payload of the <strong>publishByInventoryItemGroup</strong> call. The identifier of the inventory item group to publish and the eBay marketplace where the listing will be published are needed in the request payload.
     """
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)

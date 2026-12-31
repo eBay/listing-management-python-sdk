@@ -96,7 +96,7 @@ class VideosByIdsVideosByIdsVideoListVideoListVideoByIdSuccessVideo(BaseModel):
             Field(discriminator="typename__"),
         ]
     ] = Field(alias="processingFailure")
-    size: int
+    size: str
     status: VideoStatusEnum
     thumbnail: Optional[
         "VideosByIdsVideosByIdsVideoListVideoListVideoByIdSuccessVideoThumbnail"
